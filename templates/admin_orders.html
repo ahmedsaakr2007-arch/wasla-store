@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}طلبات المتجر | وصلة{% endblock %}
+{% block body %}
+<div class="admin-head">
+  <h1>لوحة إدارة المتجر</h1>
+  <form method="post" action="{{ url_for('admin_logout') }}">
+{{ csrf_field() }}<button class="btn btn-mini btn-ghost" type="submit">خروج</button></form>
+</div>
+<nav class="admin-tabs">
+  <a class="on" href="{{ url_for('admin_orders') }}">الطلبات</a>
+  <a href="{{ url_for('admin_products') }}">المنتجات والمخزون</a>
+  <a href="{{ url_for('home') }}">المتجر</a>
+</nav>
+
+<div class="stats">
+  <div><b>{{ total_orders }}</b><span>إجمالي الطلبات</span></div>
+  <div><b>{{ counts.get('pending',0) }}</b><span>مستنية مراجعة</span></div>
+  <div><b>{{ counts.get('shipped',0) }}</b><span>خرجت للتوصيل</span></div>
+  <div><b>{{ revenue|egp }}</b><span>مبيعات مؤكدة</span></div>
+</div>
+
+{% if low %}
+<div class="low-stock">
+  <b>مخزون قرب يخلص:</b>
+  {% for p in low %}<span>{{ p.name_ar }} ({{ p.stock }})</span>{% endfor %}
+  <a href="{{ url_for('admin_products') }}">ظبط المخزون</a>
+</div>
+{% endif %}
+
+<form class="admin-search" method="get" action="{{ url_for('admin_orders') }}">
+  <input type="search" name="q" value="{{ q }}" placeholder="كود الطلب أو اسم العميل أو الموبايل" aria-label="بحث في الطلبات">
+  <label>من <input type="date" name="from" value="{{ dfrom }}"></label>
+  <label>لـ <input type="date" name="to" value="{{ dto }}"></label>
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <button class="btn btn-sm" type="submit">بحث</button>
+  {% if q or dfrom or dto %}<a class="clear" href="{{ url_for('admin_orders') }}">امسح</a>{% endif %}
+</form>
+
+<div class="admin-filters">
+  <a class="{{ 'on' if not status }}" href="{{ url_for('admin_orders') }}">الكل</a>
+  {% for k, v in ORDER_STATUS.items() %}
+  <a class="{{ 'on' if status==k }}" href="{{ url_for('admin_orders', status=k) }}">{{ v }} ({{ counts.get(k,0) }})</a>
+  {% endfor %}
+</div>
+
+{% if orders %}
+<ul class="admin-list orders-list">
+  {% for o in orders %}
+  <li class="admin-item">
+    <div class="ai-top">
+      <b class="ai-code">{{ o.code }}</b>{% if o.is_preview %} <span class="pill muted">معاينة</span>{% endif %}
+      <span class="status s-{{ o.status }}">{{ ORDER_STATUS[o.status] }}</span>
+    </div>
+    <dl class="ai-facts">
+      <div><dt>العميل</dt><dd>{{ o.customer_name }}</dd></div>
+      <div><dt>الموبايل</dt><dd><span class="num">{{ o.phone }}</span></dd></div>
+      <div><dt>المحافظة</dt><dd>{{ o.governorate }}</dd></div>
+      <div><dt>القطع</dt><dd>{{ o.units }}</dd></div>
+      <div><dt>الإجمالي</dt><dd class="ai-money">{{ o.total_cents|egp }}</dd></div>
+      <div><dt>التاريخ</dt><dd class="hint">{{ o.created_at|cairo }}</dd></div>
+      {% if o.status == 'pending' and o.expires_at %}<div><dt>الحجز لحد</dt><dd class="hint">{{ o.expires_at|cairo }}</dd></div>{% endif %}
+    </dl>
+    <a class="btn btn-mini" href="{{ url_for('admin_order', oid=o.id) }}">افتح الطلب</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">مفيش طلبات في الحالة دي.</p>
+{% endif %}
+{% endblock %}

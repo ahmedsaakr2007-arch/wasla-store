@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}الطلب مش صالح | وصلة{% endblock %}
+{% block body %}
+<div class="confirm"><h1>الطلب مش صالح</h1>
+<p class="lead">الصفحة دي قديمة أو الطلب اتبعت من مكان تاني. افتح السلة وابدأ من جديد.</p>
+<a class="btn" href="{{ url_for('cart_page') }}">افتح السلة</a></div>
+{% endblock %}

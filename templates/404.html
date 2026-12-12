@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}الصفحة مش موجودة | وصلة{% endblock %}
+{% block body %}
+<div class="confirm"><h1>الصفحة مش موجودة</h1>
+<p class="lead">يمكن اللينك قديم أو المنتج اتشال.</p>
+<a class="btn" href="{{ url_for('home') }}">ارجع للرئيسية</a></div>
+{% endblock %}

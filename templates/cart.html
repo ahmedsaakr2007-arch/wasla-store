@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}السلة | وصلة{% endblock %}
+{% block body %}
+<h1 class="page-title">سلة التسوق</h1>
+{% if rows %}
+<div class="cart-wrap">
+  <div class="cart-list">
+    {% for r in rows %}
+    <div class="cart-row">
+      <img src="{{ r.img or url_for('static', filename='img/placeholder.svg') }}" alt="{{ r.name_ar }}" width="96" height="96" loading="lazy">
+      <div class="cr-main">
+        <a class="cr-name" href="{{ url_for('product', slug=r.slug) }}">{{ r.name_ar }}</a>
+        <span class="cr-price">{{ r.price_cents|egp }} للقطعة</span>
+        {% if r.qty > r.stock %}<span class="stock out">المتاح {{ r.stock }} بس</span>{% endif %}
+      </div>
+      <form class="cr-qty" method="post" action="{{ url_for('cart_update') }}">
+{{ csrf_field() }}
+        <input type="hidden" name="product_id" value="{{ r.product_id }}">
+        <label class="sr">الكمية</label>
+        <input type="number" name="qty" value="{{ r.qty }}" min="0" max="{{ [r.stock,20]|min }}" inputmode="numeric">
+        <button class="btn btn-mini" type="submit">تحديث</button>
+      </form>
+      <b class="cr-total">{{ (r.price_cents * r.qty)|egp }}</b>
+    </div>
+    {% endfor %}
+  </div>
+  <aside class="cart-side">
+    <h2>ملخص الطلب</h2>
+    <p class="line"><span>إجمالي المنتجات</span><b>{{ total|egp }}</b></p>
+    {% set ns = namespace(s=0) %}
+    {% for r in rows %}{% if r.old_price_cents %}{% set ns.s = ns.s + (r.old_price_cents - r.price_cents) * r.qty %}{% endif %}{% endfor %}
+    {% if ns.s > 0 %}<p class="line"><span>بتوفر</span><b class="save">{{ ns.s|egp }}</b></p>{% endif %}
+    <p class="line"><span>الشحن</span><span class="hint">من {{ min_ship|egp }} حسب المحافظة</span></p>
+    <a class="btn btn-block" href="{{ url_for('checkout') }}">كمّل الطلب</a>
+    <p class="hint">الدفع عند الاستلام. مفيش دفع أونلاين ومفيش بيانات كارت.</p>
+    <ul class="trust">
+      {% if not preview %}
+      <li>تدفع للمندوب لما الطلب يوصلك</li>
+      <li>توصيل تقديري 1–3 أيام في القاهرة والجيزة، 3–5 في باقي المحافظات</li>
+      {% endif %}
+      <li>استبدال 14 يوم لو فيه عيب أو مش مطابق للوصف</li>
+    </ul>
+  </aside>
+</div>
+{% else %}
+<p class="empty">السلة فاضية. <a href="{{ url_for('home') }}">اتفرج على المنتجات</a>.</p>
+{% endif %}
+{% endblock %}

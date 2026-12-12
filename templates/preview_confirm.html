@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}تأكيد الطلب (معاينة) | وصلة{% endblock %}
+{% block body %}
+<div class="confirm">
+  <h1>تأكيد الطلب (معاينة)</h1>
+  <p class="lead">كود المعاينة <b class="code">{{ code }}</b></p>
+  <p class="hint">دي معاينة للمتجر: الطلب مش هيتشحن، ومفيش أي مبلغ هيتدفع، ومفيش حد هيتصل بيك، ومفيش أي طلب بيتم.</p>
+</div>
+
+<section class="order-box">
+  <div class="ob-head">
+    <h2>ملخص الطلب</h2>
+    <span class="status s-pending">معاينة</span>
+  </div>
+  <table class="order-table">
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.name_ar }} <span class="hint">— عدد {{ r.qty }}</span></td><td>{{ (r.price_cents*r.qty)|egp }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td>إجمالي المنتجات</td><td>{{ items_total|egp }}</td></tr>
+      <tr><td>الشحن ({{ governorate }})</td><td>{{ shipping|egp }}</td></tr>
+      <tr class="total"><td>الإجمالي</td><td>{{ total|egp }}</td></tr>
+    </tfoot>
+  </table>
+  <p class="hint">الشحن هنا بيتغيّر حسب المحافظة اللي تختارها، زي ما بيحصل في الطلب الحقيقي.</p>
+</section>
+
+<div class="confirm-actions">
+  <a class="btn" href="{{ url_for('home') }}">ارجع للمنتجات</a>
+  <a class="btn btn-ghost" href="{{ url_for('cart_page') }}">عدّل السلة</a>
+</div>
+{% endblock %}

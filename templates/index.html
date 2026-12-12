@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}وصلة | إكسسوارات موبايل — توصيل لكل مصر{% endblock %}
+{% block body %}
+{% if not filtering %}
+<section class="hero">
+  <div class="hero-txt">
+    <p class="eyebrow">الدفع عند الاستلام</p>
+    <h1>شواحن وكابلات وسماعات، بأسعار مكتوبة ومخزون حقيقي</h1>
+    <p class="lead">كل حاجة على الصفحة موجودة في المخزن فعلاً. لو الكمية خلصت بتظهر «خلص» قبل ما تطلب، ومفيش مفاجآت في الحساب.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#products">اتفرج على المنتجات</a>
+      <a class="btn btn-ghost" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+    </div>
+  </div>
+  <ul class="hero-facts">
+    {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
+    <li><b>شحن لكل المحافظات</b><span>من {{ 45 }} ج.م حسب المحافظة</span></li>
+    <li><b>استبدال 14 يوم</b><span>لو المنتج فيه عيب أو مش زي الوصف</span></li>
+  </ul>
+</section>
+
+{% if featured %}
+<section class="featured">
+  <h2>الأكثر طلبًا</h2>
+  <div class="grid">
+    {% for p in featured %}{% include "card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endif %}
+
+<section id="products" class="catalog">
+  <div class="catalog-head">
+    <h2>{% if filtering %}نتايج البحث{% else %}كل المنتجات{% endif %}</h2>
+    <span class="count">{{ products|length }} منتج</span>
+  </div>
+  <form class="filters" method="get" action="{{ url_for('home') }}">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <label>القسم
+      <select name="cat">
+        <option value="">كل الأقسام</option>
+        {% for c in cats %}<option value="{{ c.slug }}" {{ 'selected' if cat==c.slug }}>{{ c.name_ar }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>من (ج.م) <input type="number" name="min" min="0" step="10" value="{{ pmin }}" inputmode="numeric"></label>
+    <label>لـ (ج.م) <input type="number" name="max" min="0" step="10" value="{{ pmax }}" inputmode="numeric"></label>
+    <label>ترتيب
+      <select name="sort">
+        <option value="featured" {{ 'selected' if sort=='featured' }}>المميز الأول</option>
+        <option value="price-asc" {{ 'selected' if sort=='price-asc' }}>الأرخص الأول</option>
+        <option value="price-desc" {{ 'selected' if sort=='price-desc' }}>الأغلى الأول</option>
+        <option value="new" {{ 'selected' if sort=='new' }}>الأحدث</option>
+      </select>
+    </label>
+    <button class="btn btn-sm" type="submit">طبّق</button>
+    {% if filtering %}<a class="clear" href="{{ url_for('home') }}">امسح الفلتر</a>{% endif %}
+  </form>
+
+  {% if products %}
+    <div class="grid">
+      {% for p in products %}{% include "card.html" %}{% endfor %}
+    </div>
+  {% else %}
+    <p class="empty">مفيش منتجات مطابقة. جرّب كلمة تانية أو امسح الفلتر.</p>
+  {% endif %}
+</section>
+{% endblock %}

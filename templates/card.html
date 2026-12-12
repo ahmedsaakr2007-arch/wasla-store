@@ -1,0 +1,14 @@
+<a class="card" href="{{ url_for('product', slug=p.slug) }}">
+  <span class="card-img">
+    {% if p.old_price_cents %}<span class="off-badge">−{{ p.price_cents|save_pct(p.old_price_cents) }}%</span>{% endif %}
+    <img src="{{ p.img or url_for('static', filename='img/placeholder.svg') }}" alt="{{ p.name_ar }}" loading="lazy" width="480" height="480"></span>
+  <span class="card-body">
+    {% set st = stock_label(p.stock) %}
+    <span class="stock {{ st[1] }}">{{ st[0] }}</span>
+    <b class="card-name">{{ p.name_ar }}</b>
+    <span class="card-price">
+      <b>{{ p.price_cents|egp }}</b>
+      {% if p.old_price_cents %}<s>{{ p.old_price_cents|egp }}</s>{% endif %}
+    </span>
+  </span>
+</a>

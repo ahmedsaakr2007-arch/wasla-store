@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}المنتجات والمخزون | الإدارة{% endblock %}
+{% block body %}
+<div class="admin-head">
+  <h1>المنتجات والمخزون</h1>
+  <a class="btn btn-sm" href="{{ url_for('admin_product_new') }}">منتج جديد</a>
+</div>
+<nav class="admin-tabs">
+  <a href="{{ url_for('admin_orders') }}">الطلبات</a>
+  <a class="on" href="{{ url_for('admin_products') }}">المنتجات والمخزون</a>
+  <a href="{{ url_for('home') }}">المتجر</a>
+</nav>
+<ul class="admin-list products-list">
+  {% for p in rows %}
+  <li class="admin-item {{ 'off' if not p.active }}">
+    <div class="ai-top">
+      <b>{{ p.name_ar }}</b>
+      <span class="pill {{ 'ok' if p.active else 'muted' }}">{{ 'معروض' if p.active else 'موقوف' }}</span>
+    </div>
+    <p class="hint">{{ p.cat_name }} · {{ p.slug }}</p>
+    <div class="ai-line">
+      <span>السعر <b>{{ p.price_cents|egp }}</b></span>
+      <span>المخزون <b class="{{ 'danger' if p.stock <= 5 }}">{{ p.stock }}</b></span>
+    </div>
+    <div class="ai-actions">
+      <form method="post" action="{{ url_for('admin_stock', pid=p.id) }}">
+{{ csrf_field() }}
+        <input type="number" name="delta" value="5" min="1" max="500" aria-label="إضافة للمخزون">
+        <button class="btn btn-mini" type="submit">+5</button>
+      </form>
+      <form method="post" action="{{ url_for('admin_stock', pid=p.id) }}">
+{{ csrf_field() }}
+        <input type="number" name="delta" value="-1" max="-1" min="-500" aria-label="خصم من المخزون">
+        <button class="btn btn-mini btn-ghost" type="submit">−1</button>
+      </form>
+      <a class="btn btn-mini btn-ghost" href="{{ url_for('admin_product_edit', pid=p.id) }}">تعديل</a>
+      <form method="post" action="{{ url_for('admin_toggle', pid=p.id) }}">
+{{ csrf_field() }}
+        <button class="btn btn-mini btn-ghost" type="submit">{{ 'إيقاف' if p.active else 'عرض' }}</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

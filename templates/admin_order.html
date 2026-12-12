@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}طلب {{ o.code }} | الإدارة{% endblock %}
+{% block body %}
+<nav class="crumbs"><a href="{{ url_for('admin_orders') }}">الطلبات</a> / {{ o.code }}</nav>
+<div class="admin-head">
+  <h1>طلب {{ o.code }} <span class="status s-{{ o.status }}">{{ ORDER_STATUS[o.status] }}</span>{% if o.is_preview %} <span class="pill muted">طلب معاينة</span>{% endif %}</h1>
+  <a class="btn btn-mini btn-ghost" href="{{ url_for('admin_label', oid=o.id) }}" target="_blank">بوليصة الشحن</a>
+</div>
+
+<div class="order-grid">
+  <section class="order-box">
+    <h2>الأصناف</h2>
+    <table class="order-table">
+      <thead><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr></thead>
+      <tbody>{% for it in items %}<tr><td>{{ it.name_snapshot }}</td><td>عدد {{ it.qty }}</td><td>{{ (it.unit_price_cents*it.qty)|egp }}</td></tr>{% endfor %}</tbody>
+      <tfoot>
+        <tr><td colspan="2">إجمالي المنتجات</td><td>{{ o.items_total_cents|egp }}</td></tr>
+        <tr><td colspan="2">الشحن</td><td>{{ o.shipping_cents|egp }}</td></tr>
+        <tr class="total"><td colspan="2">الإجمالي</td><td>{{ o.total_cents|egp }}</td></tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section class="order-box">
+    <h2>بيانات العميل</h2>
+    <p>{{ o.customer_name }}<br><span class="num">{{ o.phone }}</span><br>{{ o.address }}<br>{{ o.governorate }}</p>
+    {% if o.notes %}<p class="hint">ملاحظات: {{ o.notes }}</p>{% endif %}
+    <p class="hint">اتعمل: {{ o.created_at|cairo }} · آخر تحديث: {{ o.updated_at|cairo }} · حجز المخزون: {{ {'held':'محجوز','committed':'محوّل لبيع','released':'مرجّع'}[o.stock_state] }}{% if o.status == 'pending' and o.expires_at %} · الحجز لحد {{ o.expires_at|cairo }}{% endif %}</p>
+  </section>
+</div>
+
+<section class="order-box">
+  <h2>تغيير الحالة</h2>
+  {% if next_status %}
+  <div class="status-actions">
+    {% for s in next_status %}
+    <form method="post" action="{{ url_for('admin_order_status', oid=o.id) }}">
+{{ csrf_field() }}
+      <input type="hidden" name="status" value="{{ s }}">
+      <button class="btn btn-sm {{ 'btn-ghost' if s=='cancelled' }}" type="submit">
+        {% if s=='confirmed' %}تأكيد الطلب{% elif s=='shipped' %}خرج للتوصيل{% elif s=='delivered' %}تم التسليم{% else %}إلغاء الطلب{% endif %}
+      </button>
+    </form>
+    {% endfor %}
+  </div>
+  <p class="hint">الإلغاء بيرجّع الكميات للمخزون تلقائيًا من قاعدة البيانات. الحالات المسموحة بس هي اللي بتظهر هنا، وأي قفزة غير مسموحة قاعدة البيانات بترفضها.</p>
+  {% else %}
+  <p class="hint">الطلب في حالة نهائية ({{ ORDER_STATUS[o.status] }})، مفيش تغيير متاح.</p>
+  {% endif %}
+</section>
+{% endblock %}

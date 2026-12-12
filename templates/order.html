@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ 'طلبك ' + o.code if full else 'تتبع طلب' }} | وصلة{% endblock %}
+{% block body %}
+{% if full %}
+<div class="confirm">
+  <div class="ok-mark" aria-hidden="true">✓</div>
+  <h1>{{ 'الطلب اتسجل (معاينة)' if o.is_preview else 'تفاصيل طلبك' }}</h1>
+  <p class="lead">كود الطلب <b class="code">{{ o.code }}</b> — احفظه عشان تقدر تتابع الطلب بيه.</p>
+  {% if o.is_preview %}
+  <p class="hint">دي معاينة للمتجر: الطلب اتسجل في النظام عشان تشوف الشكل، ومش هيتشحن، ومفيش أي مبلغ هيتدفع، ومفيش حد هيتصل بيك.</p>
+  {% else %}
+  <p class="hint">الطلب اتسجل باسمك، والدفع كاش عند الاستلام، ومفيش دفع أونلاين. بنكلمك على الرقم اللي كتبته لو محتاجين نتأكد من العنوان.</p>
+  {% endif %}
+</div>
+
+<section class="order-box">
+  <div class="ob-head">
+    <h2>تفاصيل الطلب</h2>
+    <span class="status s-{{ o.status }}">{{ ORDER_STATUS[o.status] }}</span>
+  </div>
+  {% if o.status == 'pending' and o.expires_at and not o.is_preview %}
+  <p class="hint">حجز الأصناف محفوظ لحد {{ o.expires_at|cairo }}. لو الطلب ماتأكدش قبل الميعاد، الكميات بترجع للمخزون والطلب بيتقفل.</p>
+  {% endif %}
+  <table class="order-table">
+    <tbody>
+      {% for it in items %}
+      <tr><td>{{ it.name_snapshot }} <span class="hint">— عدد {{ it.qty }}</span></td><td>{{ (it.unit_price_cents*it.qty)|egp }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td>إجمالي المنتجات</td><td>{{ o.items_total_cents|egp }}</td></tr>
+      <tr><td>الشحن ({{ o.governorate }})</td><td>{{ o.shipping_cents|egp }}</td></tr>
+      <tr class="total"><td>الإجمالي</td><td>{{ o.total_cents|egp }}</td></tr>
+    </tfoot>
+  </table>
+  <div class="ob-addr">
+    <h3>التوصيل إلى</h3>
+    <p>{{ o.customer_name }}<br>{{ o.address }}<br>{{ o.governorate }}<br><span class="num">{{ o.phone }}</span></p>
+    {% if o.notes %}<p class="hint">ملاحظات: {{ o.notes }}</p>{% endif %}
+  </div>
+</section>
+<p class="hint center">{% if o.is_preview %}دي معاينة، مفيش شحن ومفيش دفع.{% else %}محتاج تعدّل أو تلغي؟ المتجر بيتواصل معاك على الرقم اللي كتبته.{% endif %} <a href="{{ url_for('policies') }}">سياسة الاستبدال</a></p>
+{% else %}
+<div class="confirm">
+  <h1>تتبع طلب</h1>
+  <p class="lead">كود الطلب <b class="code">{{ o.code }}</b></p>
+  <span class="status s-{{ o.status }}">{{ ORDER_STATUS[o.status] }}</span>
+  <p class="hint">عشان تشوف أصناف الطلب وإجماليه وعنوان التوصيل، اكتب رقم الموبايل اللي الطلب اتعمل بيه.</p>
+</div>
+
+<section class="order-box">
+  <h2>تأكيد إنك صاحب الطلب</h2>
+  <form class="unlock" method="post" action="{{ url_for('order_unlock', code=o.code) }}">
+    {{ csrf_field() }}
+    <label>رقم الموبايل <input name="phone" inputmode="numeric" maxlength="11" pattern="01[0-9]{9}" required placeholder="01xxxxxxxxx"></label>
+    <button class="btn btn-sm" type="submit">اعرض التفاصيل</button>
+  </form>
+  <p class="hint">مش بنعرض بيانات الطلب لأي حد معاه الكود بس. لو الرقم مش معاك، الكود لوحده مش كفاية.</p>
+</section>
+{% endif %}
+{% endblock %}

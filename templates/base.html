@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}وصلة | إكسسوارات موبايل{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231f2a5a'/><path d='M22 20h8v12h12V20h8v24h-8V32H30v12h-8z' fill='%23e8563f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="{{ url_for('home') }}">
+      <i aria-hidden="true">و</i>
+      <span><b>وصلة</b><small>إكسسوارات موبايل أصلية</small></span>
+    </a>
+    <form class="search" role="search" action="{{ url_for('home') }}" method="get" autocomplete="off">
+      <input type="search" name="q" id="q" placeholder="دوّر على شاحن، كابل، سماعة…" value="{{ request.args.get('q','') }}" aria-label="بحث في المنتجات">
+      <button type="submit" aria-label="ابحث">ابحث</button>
+      <div class="suggest" id="suggest" hidden></div>
+    </form>
+    <a class="cart-link" href="{{ url_for('cart_page') }}">
+      <svg class="cart-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.3 10.2A2 2 0 0 0 9.6 15.7h8.1a2 2 0 0 0 2-1.6L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.6" fill="currentColor"/><circle cx="18" cy="19" r="1.6" fill="currentColor"/></svg>
+      <span>السلة</span>
+      <b class="badge" data-cart-count>{{ cart_count }}</b>
+    </a>
+  </div>
+  <nav class="nav wrap" aria-label="الأقسام">
+    <a href="{{ url_for('home') }}" class="{{ 'on' if not request.args.get('cat') }}">كل المنتجات</a>
+    {% for c in (cats if cats is defined else []) %}
+      <a href="{{ url_for('home', cat=c.slug) }}" class="{{ 'on' if request.args.get('cat')==c.slug }}">{{ c.name_ar }}</a>
+    {% endfor %}
+    <a href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+  </nav>
+</header>
+<main class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}<div class="flashes">{% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block body %}{% endblock %}
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <b class="foot-brand">وصلة</b>
+      <p>إكسسوارات موبايل وشواحن وكابلات، توصيل لكل محافظات مصر والدفع عند الاستلام.</p>
+    </div>
+    {% if not preview %}
+    <div>
+      <b>تواصل معانا</b>
+      <p>تليفون: 0100 000 0000<br>
+         بنها، القليوبية<br>
+         من السبت للخميس، 11ص–10م</p>
+    </div>
+    {% endif %}
+    <div>
+      <b>روابط</b>
+      <p><a href="{{ url_for('policies') }}">سياسة الاستبدال والاسترجاع</a><br>
+         <a href="{{ url_for('policies') }}#shipping">مصاريف الشحن</a><br>
+         {% if not preview %}<a href="{{ url_for('admin_login') }}">دخول إدارة المتجر</a>{% endif %}</p>
+    </div>
+  </div>
+  <p class="wrap foot-note">© {{ now_year }} وصلة — إكسسوارات موبايل. كل الحقوق محفوظة.</p>
+</footer>
+</body>
+</html>
