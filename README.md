@@ -14,7 +14,3 @@ Quick start:
     sh run_tests.sh
 
 The demo is not hosted yet, so there is no public link.
-
-## Licence
-
-MIT, in [LICENSE](LICENSE).
