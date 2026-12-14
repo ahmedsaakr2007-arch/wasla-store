@@ -12,4 +12,4 @@ jobs:
       requirements: requirements.txt
       run-tests: true
       test-command: sh run_tests.sh
-      smoke-env: "STORE_SECRET=x"
+      smoke-env: "STORE_SECRET=ci-smoke-secret-0123456789abcdef0123456789"
