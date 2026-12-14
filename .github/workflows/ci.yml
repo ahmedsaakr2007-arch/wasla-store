@@ -12,4 +12,5 @@ jobs:
       requirements: requirements.txt
       run-tests: true
       test-command: sh run_tests.sh
-      smoke-env: "STORE_SECRET=ci-smoke-secret-0123456789abcdef0123456789"
+      smoke-env: "STORE_SECRET=ci-smoke-secret-0123456789abcdef0123456789,ADMIN_USERNAME=ci,ADMIN_PASSWORD=CiSmoke#2026x"
+      setup-command: "python3 manage.py init && python3 manage.py demo-seed"
