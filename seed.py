@@ -10,6 +10,16 @@ from make_images import make
 DEMO_ADMIN = "demo"
 DEMO_ADMIN_PASSWORD = "demo1234"
 
+# (code, customer, phone, governorate, address, status, items, created offset)
+DEMO_ORDERS = [
+    ("WS-DEMO01", "عميل تجريبي ١", "01000000001", "القاهرة", "١٢ شارع تجريبي، القاهرة",
+     "pending", [("fast-charger-33w", 1), ("usbc-braid-1m", 2)], "-1 day"),
+    ("WS-DEMO02", "عميل تجريبي ٢", "01000000002", "القليوبية", "٥ شارع تجريبي، بنها",
+     "confirmed", [("powerbank-20000", 1), ("wireless-pad-15w", 1)], "-2 days"),
+    ("WS-DEMO03", "عميل تجريبي ٣", "01000000003", "الجيزة", "٨ شارع تجريبي، الجيزة",
+     "shipped", [("buds-air", 1), ("car-magnet", 1)], "-4 days"),
+]
+
 DB = os.environ.get("STORE_DB") or os.path.join(os.path.dirname(__file__), "instance", "store.db")
 
 def build():
@@ -41,6 +51,25 @@ def build():
     #   python3 manage.py create-admin
     con.execute("INSERT INTO admin_users(username,password_hash) VALUES (?,?)",
                 (DEMO_ADMIN, generate_password_hash(DEMO_ADMIN_PASSWORD)))
+    # تلات طلبات تجريبية: لوحة إدارة فاضية مابتوريش حاجة، والأسماء بتقول إنها
+    # تجريبية من أول نظرة. دي نفس قاعدة البيانات اللي بتتبني من الصفر كل تشغيل
+    # ومابتتنقلش لمكان حقيقي، فباسورد الدخول المكتوب على الصفحة بيفضل جواها.
+    products = {r[0]: r[1:] for r in con.execute("SELECT slug,id,name_ar,price_cents FROM products")}
+    shipping = dict(SHIPPING)
+    for code, name, phone, gov, addr, status, items, ago in DEMO_ORDERS:
+        cur = con.execute(
+            "INSERT INTO orders(code,customer_name,phone,governorate,address,notes,status,stock_state,"
+            "shipping_cents,expires_at,is_preview,created_at,updated_at)"
+            " VALUES (?,?,?,?,?,'','pending','held',?,NULL,0,datetime('now',?),datetime('now',?))",
+            (code, name, phone, gov, addr, shipping[gov], ago, ago))
+        oid = cur.lastrowid
+        for slug, qty in items:
+            pid, pname, price = products[slug]
+            con.execute("INSERT INTO order_items(order_id,product_id,name_snapshot,unit_price_cents,qty)"
+                        " VALUES (?,?,?,?,?)", (oid, pid, pname, price, qty))
+        # الأصناف بتتحفظ والطلب pending بس، وبعدين الحالة بتتقدم بالخطوات المسموحة
+        for step in ("confirmed", "shipped")[: {"pending": 0, "confirmed": 1, "shipped": 2}[status]]:
+            con.execute("UPDATE orders SET status=? WHERE id=?", (step, oid))
     con.commit()
     con.close()
     os.replace(tmp, DB)
