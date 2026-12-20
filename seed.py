@@ -1,9 +1,14 @@
 # -*- coding: utf-8 -*-
 """بيانات العرض بس: يبني قاعدة البيانات من schema.sql ويزرع المنتجات والمحافظات.
-مفيش حساب إدارة هنا؛ استخدم: python3 manage.py create-admin"""
+فيه حساب إدارة واحد للتجربة بس، وباسورده مكتوب على صفحة الدخول عشان الزائر يجرب.
+لحساب إدارة حقيقي استخدم: python3 manage.py create-admin"""
 import os, sqlite3, json
+from werkzeug.security import generate_password_hash
 from seeddata import CATEGORIES, SHIPPING, PRODUCTS
 from make_images import make
+
+DEMO_ADMIN = "demo"
+DEMO_ADMIN_PASSWORD = "demo1234"
 
 DB = os.environ.get("STORE_DB") or os.path.join(os.path.dirname(__file__), "instance", "store.db")
 
@@ -31,9 +36,11 @@ def build():
         for i, path in enumerate(make(p["slug"], p["kind"])):
             con.execute("INSERT INTO product_images(product_id,path,alt_ar,position) VALUES (?,?,?,?)",
                         (pid, path, f'{p["name"]} — صورة {i+1}', i))
-    # مفيش مستخدم إدارة هنا عن قصد: حساب الإدارة بيتعمل بأمر منفصل
+    # حساب إدارة للتجربة: الباسورد مكتوب على صفحة الدخول، والبيانات كلها وهمية
+    # وقاعدة البيانات throwaway، فمفيش خطر حقيقي. أي حساب إدارة حقيقي بيتعمل بأمر
     #   python3 manage.py create-admin
-    # عشان البيلد اللي بيتسلّم ميجيش فيه حساب بكلمة سر معروفة.
+    con.execute("INSERT INTO admin_users(username,password_hash) VALUES (?,?)",
+                (DEMO_ADMIN, generate_password_hash(DEMO_ADMIN_PASSWORD)))
     con.commit()
     con.close()
     os.replace(tmp, DB)
