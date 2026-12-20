@@ -11,6 +11,7 @@ from functools import wraps
 from flask import (Flask, g, session, request, redirect, url_for, render_template,
                    flash, abort, jsonify, make_response)
 from markupsafe import Markup
+from itsdangerous import BadSignature, URLSafeSerializer
 from photos import HERO, CATEGORY_IMAGES
 from werkzeug.security import check_password_hash
 
@@ -210,29 +211,86 @@ app.jinja_env.globals["mask_phone"] = mask_phone
 app.jinja_env.globals["mask_name"] = mask_name
 
 
-def get_cart(create=True):
-    token = request.cookies.get("cart")
-    row = None
-    if token:
-        row = query("SELECT * FROM carts WHERE token=?", (token,), one=True)
-    if row is None and create:
-        token = secrets.token_urlsafe(18)
-        db = get_db()
-        db.execute("INSERT INTO carts(token) VALUES (?)", (token,))
-        db.commit()
-        row = query("SELECT * FROM carts WHERE token=?", (token,), one=True)
-        g.new_cart_token = token
-    return row
+CART_COOKIE = "wasla_cart"
+ORDERS_COOKIE = "wasla_orders"
+COOKIE_MAX_AGE = 60 * 60 * 24 * 30
+CART_SIGNER = URLSafeSerializer(SECRET, salt="wasla-cart-v1")
+ORDERS_SIGNER = URLSafeSerializer(SECRET, salt="wasla-orders-v1")
+
+
+def signed_list(cookie, signer):
+    raw = request.cookies.get(cookie)
+    if not raw:
+        return []
+    try:
+        data = signer.loads(raw)
+    except BadSignature:
+        return []
+    return data if isinstance(data, list) else []
+
+
+def load_cart():
+    """السلة في كوكي موقّع: بتعيش مع الزائر على أي نسخة من التطبيق، من غير حساب ولا قاعدة بيانات."""
+    items = []
+    for it in signed_list(CART_COOKIE, CART_SIGNER):
+        if not isinstance(it, dict):
+            continue
+        try:
+            pid, qty = int(it.get("id")), int(it.get("qty", 1))
+        except (TypeError, ValueError):
+            continue
+        if pid > 0 and 0 < qty <= 20:
+            items.append({"id": pid, "qty": qty})
+    return items[:20]
+
+
+def write_cart(resp, items):
+    if items:
+        resp.set_cookie(CART_COOKIE, CART_SIGNER.dumps(items), httponly=True, samesite="Lax",
+                        max_age=COOKIE_MAX_AGE)
+    else:
+        resp.delete_cookie(CART_COOKIE)
+    return resp
+
+
+def load_orders():
+    return [o for o in signed_list(ORDERS_COOKIE, ORDERS_SIGNER) if isinstance(o, dict) and o.get("code")][-10:]
+
+
+def write_orders(resp, orders):
+    if orders:
+        resp.set_cookie(ORDERS_COOKIE, ORDERS_SIGNER.dumps(orders[-10:]), httponly=True, samesite="Lax",
+                        max_age=COOKIE_MAX_AGE)
+    else:
+        resp.delete_cookie(ORDERS_COOKIE)
+    return resp
+
+
+def cookie_order(code):
+    for o in load_orders():
+        if str(o.get("code", "")).upper() == code:
+            return o
+    return None
 
 
 def cart_rows():
-    cart = get_cart()
-    if not cart:
+    items = load_cart()
+    if not items:
         return [], 0
-    rows = query("""SELECT ci.product_id, ci.qty, p.slug, p.name_ar, p.price_cents, p.old_price_cents, p.stock, p.active,
-                           (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1) AS img
-                    FROM cart_items ci JOIN products p ON p.id=ci.product_id
-                    WHERE ci.cart_id=? ORDER BY p.name_ar""", (cart["id"],))
+    ids = [i["id"] for i in items]
+    found = {r["id"]: r for r in query(
+        f"""SELECT p.id, p.slug, p.name_ar, p.price_cents, p.old_price_cents, p.stock, p.active,
+                   (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1) AS img
+            FROM products p WHERE p.id IN ({','.join('?' * len(ids))})""", tuple(ids))}
+    rows = []
+    for it in items:
+        p = found.get(it["id"])
+        if not p:
+            continue
+        rows.append({"product_id": p["id"], "qty": it["qty"], "slug": p["slug"], "name_ar": p["name_ar"],
+                     "price_cents": p["price_cents"], "old_price_cents": p["old_price_cents"],
+                     "stock": p["stock"], "active": p["active"], "img": p["img"]})
+    rows.sort(key=lambda r: r["name_ar"])
     return rows, sum(r["price_cents"] * r["qty"] for r in rows)
 
 
@@ -309,10 +367,12 @@ def home():
     pmax = request.args.get("max", "").strip()
     sort = request.args.get("sort", "featured")
     products = catalog_rows(q, cat, pmin, pmax, sort)
+    cat_list = categories()
+    cat_label = next((c["name_ar"] for c in cat_list if c["slug"] == cat), "")
     filtering = bool(q or cat or pmin or pmax)
     featured = [] if filtering else [p for p in products if p["featured"]][:4]
     return render_template("index.html", products=products, featured=featured,
-                           cats=categories(), q=q, cat=cat, pmin=pmin, pmax=pmax,
+                           cats=cat_list, cat_label=cat_label, q=q, cat=cat, pmin=pmin, pmax=pmax,
                            sort=sort, filtering=filtering,
                            hero_img=HERO, cat_imgs=CATEGORY_IMAGES)
 
@@ -409,18 +469,19 @@ def cart_add():
         if wants_json():
             return jsonify(ok=False, message="المنتج مش موجود."), 404
         abort(404)
-    cart = get_cart()
-    db = get_db()
+    items = load_cart()
     ok, message = True, ""
-    if qty > p["stock"]:
+    line = next((i for i in items if i["id"] == pid), None)
+    want = (line["qty"] if line else 0) + qty
+    if want > p["stock"]:
         ok = False
         message = f"المخزون المتاح من «{p['name_ar']}» {p['stock']} قطعة بس."
         flash(message, "warn")
     else:
-        db.execute("""INSERT INTO cart_items(cart_id,product_id,qty) VALUES (?,?,?)
-                      ON CONFLICT(cart_id,product_id) DO UPDATE SET qty=MIN(20, qty+excluded.qty)""",
-                   (cart["id"], pid, qty))
-        db.commit()
+        if line:
+            line["qty"] = min(20, want)
+        else:
+            items.append({"id": pid, "qty": min(20, qty)})
         message = f"تمت إضافة «{p['name_ar']}» للسلة."
         flash(message, "ok")
     if wants_json():
@@ -428,9 +489,7 @@ def cart_add():
         resp = jsonify(ok=ok, message=message, count=count, total=egp(total), name=p["name_ar"])
     else:
         resp = redirect(url_for("cart_page"))
-    if getattr(g, "new_cart_token", None):
-        resp.set_cookie("cart", g.new_cart_token, httponly=True, samesite="Lax", max_age=60 * 60 * 24 * 30)
-    return resp
+    return write_cart(resp, items)
 
 
 @app.get("/cart")
@@ -443,30 +502,33 @@ def cart_page():
 def cart_update():
     pid = request.form.get("product_id", type=int)
     qty = request.form.get("qty", default=0, type=int)
-    cart = get_cart()
-    db = get_db()
+    items = load_cart()
+    line = next((i for i in items if i["id"] == pid), None)
     line_cents, removed, message = 0, False, ""
     if qty <= 0:
-        db.execute("DELETE FROM cart_items WHERE cart_id=? AND product_id=?", (cart["id"], pid))
+        items = [i for i in items if i["id"] != pid]
         message = "تم حذف الصنف من السلة."
         removed = True
         flash(message, "ok")
     else:
         p = query("SELECT * FROM products WHERE id=?", (pid,), one=True)
         if p and qty <= p["stock"]:
-            db.execute("UPDATE cart_items SET qty=? WHERE cart_id=? AND product_id=?",
-                       (min(qty, 20), cart["id"], pid))
+            if line:
+                line["qty"] = min(qty, 20)
+            else:
+                items.append({"id": pid, "qty": min(qty, 20)})
             line_cents = p["price_cents"] * min(qty, 20)
         else:
             message = (f"المخزون المتاح من «{p['name_ar']}» {p['stock']} قطعة بس." if p else "الصنف غير موجود.")
             flash(message, "warn")
-    db.commit()
     if wants_json():
         count, total = cart_summary()
-        return jsonify(ok=not message or not message.startswith("المخزون"), message=message, count=count,
+        resp = jsonify(ok=not message or not message.startswith("المخزون"), message=message, count=count,
                        total=egp(total), line=egp(line_cents), product_id=pid, removed=removed,
                        empty=count == 0)
-    return redirect(url_for("cart_page"))
+    else:
+        resp = redirect(url_for("cart_page"))
+    return write_cart(resp, items)
 
 
 # ---------- إتمام الشراء ----------
@@ -481,11 +543,8 @@ def checkout():
         # المعاينة مابتكتبش أي حاجة في القاعدة: مفيش مفتاح دفع ولا طلب.
         return render_template("checkout.html", rows=rows, total=total, govs=govs, checkout_key="",
                                defaults=PREVIEW_DEFAULTS)
-    cart = get_cart()
     key = secrets.token_urlsafe(24)
-    db = get_db()
-    db.execute("INSERT INTO checkout_keys(token,cart_id) VALUES (?,?)", (key, cart["id"]))
-    db.commit()
+    session["checkout_key"] = key
     return render_template("checkout.html", rows=rows, total=total, govs=govs, checkout_key=key, defaults={})
 
 
@@ -519,58 +578,50 @@ def checkout_post():
         for e in errors:
             flash(e, "warn")
         return redirect(url_for("cart_page") if not key else url_for("checkout"))
+    if key != (session.get("checkout_key") or ""):
+        flash("الطلب ده اتبعت خلاص. لو محتاج طلب تاني ابدأ من السلة من جديد.", "warn")
+        return redirect(url_for("cart_page"))
+    session.pop("checkout_key", None)
 
-    cart = get_cart()
-    db = get_db()
+    rows, items_total = cart_rows()
+    if not rows:
+        flash("السلة فاضية.", "warn")
+        return redirect(url_for("home"))
+    for r in rows:
+        if not r["active"] or r["qty"] > r["stock"]:
+            flash("حد الأصناف اللي في السلة خلص مخزونه قبل ما نأكد الطلب. راجع السلة وعدّل الكميات.", "warn")
+            return redirect(url_for("cart_page"))
+    rate = query("SELECT cost_cents FROM shipping_rates WHERE governorate=?", (gov,), one=True)
+    shipping = rate["cost_cents"] if rate else 0
     code = new_order_code()
     try:
-        db.execute("BEGIN IMMEDIATE")            # القفل قبل قراءة السلة
-        used = db.execute("UPDATE checkout_keys SET used_at=datetime('now') WHERE token=? AND cart_id=? AND used_at IS NULL",
-                          (key, cart["id"]))
-        if used.rowcount != 1:
-            db.rollback()
-            flash("الطلب ده اتبعت خلاص. لو محتاج طلب تاني ابدأ من السلة من جديد.", "warn")
-            return redirect(url_for("cart_page"))
-        rows = db.execute("""SELECT ci.product_id, ci.qty, p.name_ar, p.price_cents, p.stock, p.active
-                             FROM cart_items ci JOIN products p ON p.id=ci.product_id
-                             WHERE ci.cart_id=? ORDER BY p.name_ar""", (cart["id"],)).fetchall()
-        if not rows:
-            db.rollback()
-            flash("السلة فاضية.", "warn")
-            return redirect(url_for("home"))
-        for r in rows:
-            if not r["active"] or r["qty"] > r["stock"]:
-                raise sqlite3.IntegrityError("OUT_OF_STOCK")
-        cur = None
-        for attempt in range(5):
-            try:
-                cur = db.execute("""INSERT INTO orders(code,customer_name,phone,governorate,address,notes,expires_at,is_preview)
-                                    VALUES (?,?,?,?,?,?,datetime('now', ?),?)""",
-                                 (code, name, phone, gov, address, notes, f"+{HOLD_MINUTES} minutes",
-                                  1 if PREVIEW else 0))
-                break
-            except sqlite3.IntegrityError as e:
-                if "orders.code" in str(e) and attempt < 4:
-                    code = new_order_code()
-                    continue
-                raise
-        oid = cur.lastrowid
-        for r in rows:
-            db.execute("""INSERT INTO order_items(order_id,product_id,name_snapshot,unit_price_cents,qty)
-                          VALUES (?,?,?,?,?)""", (oid, r["product_id"], r["name_ar"], r["price_cents"], r["qty"]))
-        db.execute("DELETE FROM cart_items WHERE cart_id=?", (cart["id"],))
-        db.commit()
-    except sqlite3.IntegrityError as e:
-        db.rollback()
-        if "OUT_OF_STOCK" in str(e):
-            flash("حد الأصناف اللي في السلة خلص مخزونه قبل ما نأكد الطلب. راجع السلة وعدّل الكميات.", "warn")
-        else:
-            flash("مش قادرين نأكد الطلب. جرّب تاني.", "warn")
-        return redirect(url_for("cart_page"))
-    session["order_access"] = (session.get("order_access") or [])[-9:] + [code]
+        record_order(code, name, phone, gov, address, notes, rows)
+    except sqlite3.Error:
+        pass  # القاعدة هنا محلية لكل نسخة؛ الطلب محفوظ في كوكي الزائر تحت
+    snap = {"code": code, "status": "pending", "is_preview": 0, "created_at": datetime.now().isoformat(timespec="seconds"),
+            "customer_name": name, "phone": phone, "governorate": gov, "address": address, "notes": notes,
+            "items": [{"name_snapshot": r["name_ar"], "unit_price_cents": r["price_cents"], "qty": r["qty"]}
+                      for r in rows],
+            "items_total_cents": items_total, "shipping_cents": shipping, "total_cents": items_total + shipping,
+            "expires_at": None}
     resp = redirect(url_for("order_page", code=code))
-    resp.delete_cookie("cart")
+    write_orders(resp, load_orders() + [snap])
+    resp.delete_cookie(CART_COOKIE)
     return resp
+
+
+def record_order(code, name, phone, gov, address, notes, rows):
+    """بنسجل الطلب في قاعدة النسخة اللي بتخدمني، وده اللي بيبان في لوحة الإدارة على النسخة دي."""
+    db = get_db()
+    db.execute("BEGIN IMMEDIATE")
+    cur = db.execute("""INSERT INTO orders(code,customer_name,phone,governorate,address,notes,expires_at,is_preview)
+                        VALUES (?,?,?,?,?,?,datetime('now', ?),0)""",
+                     (code, name, phone, gov, address, notes, f"+{HOLD_MINUTES} minutes"))
+    oid = cur.lastrowid
+    for r in rows:
+        db.execute("""INSERT INTO order_items(order_id,product_id,name_snapshot,unit_price_cents,qty)
+                      VALUES (?,?,?,?,?)""", (oid, r["product_id"], r["name_ar"], r["price_cents"], r["qty"]))
+    db.commit()
 
 
 def preview_confirm():
@@ -599,6 +650,11 @@ def order_access(code):
 @app.get("/order/<code>")
 def order_page(code):
     code = code.upper()
+    snap = cookie_order(code)
+    if snap:
+        items = snap.get("items") or []
+        return render_template("order.html", o=snap, items=items, full=True,
+                               next_status=STATUS_NEXT.get(snap.get("status"), []))
     o = query("SELECT * FROM orders WHERE code=?", (code,), one=True)
     if not o:
         abort(404)

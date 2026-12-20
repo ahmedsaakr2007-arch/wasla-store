@@ -36,7 +36,7 @@
   {% if q or dfrom or dto %}<a class="clear" href="{{ url_for('admin_orders') }}">امسح</a>{% endif %}
 </form>
 
-<p class="demo-note">نسخة تجريبية للعرض: الطلبات اللي تحت كلها وهمية، ومفيش أي دفع حقيقي.</p>
+<p class="demo-note">الطلبات اللي تحت هي الطلبات التجريبية الجاهزة. الطلبات اللي الزوار بيعملوها بتتحفظ على أجهزتهم ومش بتظهر هنا.</p>
 
 <div class="admin-filters">
   <a class="{{ 'on' if not status }}" href="{{ url_for('admin_orders') }}">الكل</a>

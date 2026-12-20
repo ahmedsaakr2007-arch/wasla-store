@@ -52,7 +52,7 @@
 
 <section id="products" class="catalog">
   <div class="sec-head">
-    <h2>{% if filtering %}نتايج البحث{% else %}كل المنتجات{% endif %}</h2>
+    <h2>{% if q %}نتايج البحث{% elif cat_label %}{{ cat_label }}{% else %}كل المنتجات{% endif %}</h2>
     <span class="count" data-count>{{ products|length }} منتج</span>
   </div>
 
