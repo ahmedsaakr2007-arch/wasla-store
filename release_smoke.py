@@ -1,3 +1,4 @@
+import json
 import os
 import secrets
 import sys
@@ -12,6 +13,24 @@ PAGE_MARKERS = {
     PRODUCT_PATH: ('<h1', 'class="product"', 'name="product_id"'),
 }
 PRODUCTION_URL = 'https://wasla-store-weld.vercel.app'
+ROOT = Path(__file__).resolve().parent
+
+
+def verify_vercel_routing():
+    import tomllib
+
+    config = json.loads((ROOT / 'vercel.json').read_text())
+    allowed = {'$schema', 'buildCommand', 'functions'}
+    unexpected = set(config) - allowed
+    if unexpected:
+        raise RuntimeError(f'Use native Flask routing; unverified Vercel config keys: {sorted(unexpected)}')
+    if config.get('buildCommand') != 'python release_smoke.py':
+        raise RuntimeError('Vercel must run this smoke check as its build command')
+    with (ROOT / 'pyproject.toml').open('rb') as file:
+        entrypoint = tomllib.load(file).get('tool', {}).get('vercel', {}).get('entrypoint')
+    if entrypoint != 'api.index:app':
+        raise RuntimeError(f'Expected Vercel Flask entrypoint api.index:app; got {entrypoint!r}')
+    print('Vercel native Flask routing configuration verified', flush=True)
 
 
 def verify(path, response_status, content_type, page):
@@ -24,7 +43,8 @@ def verify(path, response_status, content_type, page):
 
 
 def cold_start():
-    if Path('seed.db').exists():
+    verify_vercel_routing()
+    if (ROOT / 'seed.db').exists():
         raise RuntimeError('Expected a clean checkout without seed.db')
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     with tempfile.TemporaryDirectory(prefix='wasla-release-') as directory:
