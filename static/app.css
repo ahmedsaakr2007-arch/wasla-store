@@ -396,3 +396,31 @@ s{font-size:14px}
 .ship-table th,.ship-table td,.gov-table th,.gov-table td{font-size:14px}
 
 .crumbs a{min-width:44px;justify-content:center;padding-inline:6px}
+
+/* Admin console to the same floor as the shop: 44px controls, 14px type.
+   The shop pages got this pass first; the pages behind the sign-in were
+   still on the old scale, so a demo admin looked like a different site. */
+.admin-head h1{font-size:22px}
+.admin-tabs{font-size:14px;gap:8px}
+.admin-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;font-size:14px}
+.stats div{padding:13px 15px}
+.stats b{font-size:22px}
+.stats span{font-size:14px}
+.low-stock{font-size:14px;padding:12px 14px}
+.low-stock span{font-size:14px;padding:4px 10px}
+.low-stock a{font-size:14px;display:inline-flex;align-items:center;min-height:44px}
+.admin-filters{font-size:14px;gap:8px}
+.admin-filters a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;font-size:14px}
+.admin-search{grid-template-columns:repeat(2,minmax(0,1fr))}
+.admin-search input{font-size:14px;min-height:44px;min-width:0}
+.admin-search label{font-size:14px;min-width:0}
+.admin-search .btn{min-height:44px;font-size:14px}
+.admin-table,.admin-table thead th,.admin-table td,.admin-table td b,.admin-table .danger{font-size:14px}
+.row-actions input{font-size:14px;min-height:44px;width:64px}
+.pill,.status{font-size:14px;padding:3px 10px}
+.ai-facts dt{font-size:14px}
+.ai-facts dd{font-size:14px}
+.btn-sm{min-height:44px;font-size:14px}
+.ai-top b{font-size:16px}
+.ai-line,.ai-line span,.ai-line b{font-size:14px}
+.ai-actions input{font-size:14px;min-height:44px;width:64px}
