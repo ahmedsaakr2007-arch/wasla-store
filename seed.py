@@ -5,7 +5,7 @@ import os, sqlite3, json
 from seeddata import CATEGORIES, SHIPPING, PRODUCTS
 from make_images import make
 
-DB = os.path.join(os.path.dirname(__file__), "instance", "store.db")
+DB = os.environ.get("STORE_DB") or os.path.join(os.path.dirname(__file__), "instance", "store.db")
 
 def build():
     os.makedirs(os.path.dirname(DB), exist_ok=True)

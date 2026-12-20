@@ -18,6 +18,7 @@
     {% else %}
     <img class="main-img" src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="{{ p.name_ar }} — صورة توضيحية" width="480" height="480">
     {% endif %}
+    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
   </div>
   <div class="p-info">
     {% set st = stock_label(p.stock) %}
@@ -35,7 +36,6 @@
       </label>
       <button class="btn" type="submit">أضف للسلة</button>
     </form>
-    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
     {% else %}
     <p class="out-note">المنتج مش متوفر دلوقتي: الكمية في المخزن صفر.</p>
     {% endif %}

@@ -14,7 +14,7 @@ from markupsafe import Markup
 from werkzeug.security import check_password_hash
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE, "instance", "store.db")
+DB_PATH = os.environ.get("STORE_DB") or os.path.join(BASE, "instance", "store.db")
 UPLOAD_DIR = os.path.join(BASE, "static", "uploads")
 
 # مفتاح الجلسة إلزامي: مفيش مفتاح افتراضي في البيلد، والسيرفر بيرفض يشتغل من غيره.

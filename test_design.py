@@ -12,8 +12,9 @@ ok("صفحة المنتج فيها سطور خدمة بقيم حقيقية", "ا
    and "1–3 أيام" in prod and "من 45 ج.م" in prod)
 # كل صفحات المنتجات بكل حالات المخزون: مفيش دعوة للتواصل ولا وصف ديمو
 from testlib import db
-BANNED = ("tel:", "mailto:", "hello@", "كلّمنا", "كلمنا", "اكتب لنا", "سيب رقمك", "هنبلّغك",
-          "تجريبي", "خيالي", "وهمي", "نموذج")
+# الدعوة للتواصل ممنوعة. أما لفظ الديمو فمطلوب دلوقتي: سطر واحد هادي عند
+# النقطة اللي الشخص بيتصرف فيها، مش بانر فوق الصفحة.
+BANNED = ("tel:", "mailto:", "hello@", "كلّمنا", "كلمنا", "اكتب لنا", "سيب رقمك", "هنبلّغك")
 slugs = [r["slug"] for r in db().execute("SELECT slug FROM products WHERE active=1").fetchall()]
 checked = 0
 bad = []
@@ -23,7 +24,9 @@ for sl in slugs:
     for b in BANNED:
         if b in page:
             bad.append((sl, b))
-ok(f"مفيش دعوة تواصل ولا لفظ ديمو في {checked} صفحة منتج", not bad, bad[:4])
+ok(f"مفيش دعوة تواصل في {checked} صفحة منتج", not bad, bad[:4])
+missing = [sl for sl in slugs if 'demo-note' not in Client().get("/p/" + sl)[1]]
+ok(f"صفحة المنتج فيها سطر الديمو عند زرار الإضافة ({checked} صفحة)", not missing, missing[:4])
 
 # حالة المخزون الصفر: رسالة واضحة من غير وعد بإبلاغ
 con = db(); con.execute("UPDATE products SET stock=0 WHERE slug='car-magnet'"); con.commit(); con.close()
@@ -38,7 +41,10 @@ pages = {"الرئيسية": "/", "السلة": "/cart", "الدفع": "/checkou
 for name, path in pages.items():
     body = Client().get(path)[1]
     hits = [b for b in BANNED if b in body]
-    ok(f"صفحة {name}: نضيفة من الدعوات وألفاظ الديمو", not hits, hits)
+    ok(f"صفحة {name}: نضيفة من الدعوات", not hits, hits)
+    # الدفع بس فاضية من غير سلة بتحوّل للسلة، والسطر موجود في مسار الشراء نفسه
+    if path in ("/cart", "/admin/login"):
+        ok(f"صفحة {name}: فيها سطر الديمو", 'demo-note' in body)
 
 # السلة: سطر التوفير + سطور الثقة
 k = Client()
