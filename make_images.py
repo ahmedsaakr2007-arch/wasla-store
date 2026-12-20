@@ -153,7 +153,12 @@ def make(slug, kind, n=3):
     for v in range(n):
         name = f"{slug}-{v+1}.svg"
         body = SHAPES[kind](accent, v)
-        open(os.path.join(OUT, name), "w", encoding="utf-8").write(frame(480, 480, bg1, "#0b1018", body))
+        try:
+            open(os.path.join(OUT, name), "w", encoding="utf-8").write(frame(480, 480, bg1, "#0b1018", body))
+        except OSError:
+            # Read-only host (the serverless demo): the same files ship in the
+            # repo, so the row still points at a real image.
+            pass
         paths.append("/static/img/" + name)
     return paths
 
