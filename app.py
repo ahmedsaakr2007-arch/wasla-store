@@ -11,6 +11,7 @@ from functools import wraps
 from flask import (Flask, g, session, request, redirect, url_for, render_template,
                    flash, abort, jsonify, make_response)
 from markupsafe import Markup
+from photos import HERO, CATEGORY_IMAGES
 from werkzeug.security import check_password_hash
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -102,6 +103,7 @@ def csrf_field():
 
 
 app.jinja_env.globals["csrf_field"] = csrf_field
+app.jinja_env.globals["csrf_token"] = csrf_token
 
 
 @app.before_request
@@ -275,14 +277,8 @@ def expire_holds():
 
 
 # ---------- الصفحة الرئيسية والأقسام ----------
-@app.get("/")
-def home():
-    q = (request.args.get("q") or "").strip()
-    cat = (request.args.get("cat") or "").strip()
-    pmin = request.args.get("min", "").strip()
-    pmax = request.args.get("max", "").strip()
-    sort = request.args.get("sort", "featured")
-
+def catalog_rows(q="", cat="", pmin="", pmax="", sort="featured"):
+    """صفوف الكتالوج بعد الفلترة والترتيب. نفس الاستعلام بيخدم الصفحة والـ API."""
     where, args = ["p.active = 1"], []
     if q:
         where.append("(p.name_ar LIKE ? OR p.summary_ar LIKE ? OR c.name_ar LIKE ?)")
@@ -290,23 +286,55 @@ def home():
     if cat:
         where.append("c.slug = ?")
         args.append(cat)
-    if pmin.isdigit():
+    if str(pmin).isdigit():
         where.append("p.price_cents >= ?")
         args.append(int(pmin) * 100)
-    if pmax.isdigit():
+    if str(pmax).isdigit():
         where.append("p.price_cents <= ?")
         args.append(int(pmax) * 100)
     order = {"price-asc": "p.price_cents ASC", "price-desc": "p.price_cents DESC",
              "new": "p.id DESC"}.get(sort, "p.featured DESC, p.id ASC")
-    products = query(f"""SELECT p.*, c.name_ar AS cat_name, c.slug AS cat_slug,
-               (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1) AS img
+    return query(f"""SELECT p.*, c.name_ar AS cat_name, c.slug AS cat_slug,
+               (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1) AS img,
+               (SELECT path FROM product_images WHERE product_id=p.id ORDER BY position LIMIT 1 OFFSET 1) AS img2
         FROM products p JOIN categories c ON c.id=p.category_id
         WHERE {' AND '.join(where)} ORDER BY {order}""", args)
+
+
+@app.get("/")
+def home():
+    q = (request.args.get("q") or "").strip()
+    cat = (request.args.get("cat") or "").strip()
+    pmin = request.args.get("min", "").strip()
+    pmax = request.args.get("max", "").strip()
+    sort = request.args.get("sort", "featured")
+    products = catalog_rows(q, cat, pmin, pmax, sort)
     filtering = bool(q or cat or pmin or pmax)
     featured = [] if filtering else [p for p in products if p["featured"]][:4]
     return render_template("index.html", products=products, featured=featured,
                            cats=categories(), q=q, cat=cat, pmin=pmin, pmax=pmax,
-                           sort=sort, filtering=filtering)
+                           sort=sort, filtering=filtering,
+                           hero_img=HERO, cat_imgs=CATEGORY_IMAGES)
+
+
+def card_json(p):
+    label, cls = stock_label(p["stock"])
+    return dict(id=p["id"], slug=p["slug"], name=p["name_ar"], price=egp(p["price_cents"]),
+                old=egp(p["old_price_cents"]) if p["old_price_cents"] else "",
+                off=save_pct(p["price_cents"], p["old_price_cents"]),
+                stock=p["stock"], stock_label=label, stock_cls=cls,
+                img=p["img"] or "/static/img/placeholder.svg", img2=p["img2"] or "")
+
+
+@app.get("/api/products")
+def api_products():
+    q = (request.args.get("q") or "").strip()
+    cat = (request.args.get("cat") or "").strip()
+    pmin = request.args.get("min", "").strip()
+    pmax = request.args.get("max", "").strip()
+    sort = request.args.get("sort", "featured")
+    rows = catalog_rows(q, cat, pmin, pmax, sort)
+    return jsonify(count=len(rows), items=[card_json(p) for p in rows])
 
 
 @app.get("/api/search")
@@ -320,6 +348,31 @@ def api_search():
                 ORDER BY p.featured DESC, p.id LIMIT 6""", (f"%{q}%", f"%{q}%"))
     return jsonify(items=[dict(slug=r["slug"], name=r["name_ar"], price=egp(r["price_cents"]),
                                img=r["img"], stock=r["stock"]) for r in rows])
+
+
+@app.get("/api/product/<slug>")
+def api_product(slug):
+    p = query("""SELECT p.*, c.name_ar AS cat_name, c.slug AS cat_slug FROM products p
+                 JOIN categories c ON c.id=p.category_id WHERE p.slug=? AND p.active=1""", (slug,), one=True)
+    if not p:
+        return jsonify(error="not found"), 404
+    imgs = [r["path"] for r in query("SELECT path FROM product_images WHERE product_id=? ORDER BY position", (p["id"],))]
+    label, cls = stock_label(p["stock"])
+    return jsonify(id=p["id"], slug=p["slug"], name=p["name_ar"], summary=p["summary_ar"],
+                   price=egp(p["price_cents"]),
+                   old=egp(p["old_price_cents"]) if p["old_price_cents"] else "",
+                   stock=p["stock"], stock_label=label, stock_cls=cls,
+                   imgs=imgs or ["/static/img/placeholder.svg"],
+                   specs=json.loads(p["specs_json"] or "{}"))
+
+
+@app.get("/api/cart")
+def api_cart():
+    rows, total = cart_rows()
+    return jsonify(count=sum(r["qty"] for r in rows), total=egp(total),
+                   items=[dict(id=r["product_id"], slug=r["slug"], name=r["name_ar"],
+                               price=egp(r["price_cents"]), qty=r["qty"],
+                               img=r["img"] or "/static/img/placeholder.svg") for r in rows])
 
 
 @app.get("/p/<slug>")
@@ -337,24 +390,44 @@ def product(slug):
 
 
 # ---------- السلة ----------
+def wants_json():
+    return (request.headers.get("X-Requested-With") == "fetch"
+            or "application/json" in (request.headers.get("Accept") or ""))
+
+
+def cart_summary():
+    rows, total = cart_rows()
+    return sum(r["qty"] for r in rows), total
+
+
 @app.post("/cart/add")
 def cart_add():
     pid = request.form.get("product_id", type=int)
     qty = max(1, min(request.form.get("qty", default=1, type=int) or 1, 20))
     p = query("SELECT * FROM products WHERE id=? AND active=1", (pid,), one=True)
     if not p:
+        if wants_json():
+            return jsonify(ok=False, message="المنتج مش موجود."), 404
         abort(404)
     cart = get_cart()
     db = get_db()
+    ok, message = True, ""
     if qty > p["stock"]:
-        flash(f"المخزون المتاح من «{p['name_ar']}» {p['stock']} قطعة بس.", "warn")
+        ok = False
+        message = f"المخزون المتاح من «{p['name_ar']}» {p['stock']} قطعة بس."
+        flash(message, "warn")
     else:
         db.execute("""INSERT INTO cart_items(cart_id,product_id,qty) VALUES (?,?,?)
                       ON CONFLICT(cart_id,product_id) DO UPDATE SET qty=MIN(20, qty+excluded.qty)""",
                    (cart["id"], pid, qty))
         db.commit()
-        flash(f"تمت إضافة «{p['name_ar']}» للسلة.", "ok")
-    resp = redirect(url_for("cart_page"))
+        message = f"تمت إضافة «{p['name_ar']}» للسلة."
+        flash(message, "ok")
+    if wants_json():
+        count, total = cart_summary()
+        resp = jsonify(ok=ok, message=message, count=count, total=egp(total), name=p["name_ar"])
+    else:
+        resp = redirect(url_for("cart_page"))
     if getattr(g, "new_cart_token", None):
         resp.set_cookie("cart", g.new_cart_token, httponly=True, samesite="Lax", max_age=60 * 60 * 24 * 30)
     return resp
@@ -372,17 +445,27 @@ def cart_update():
     qty = request.form.get("qty", default=0, type=int)
     cart = get_cart()
     db = get_db()
+    line_cents, removed, message = 0, False, ""
     if qty <= 0:
         db.execute("DELETE FROM cart_items WHERE cart_id=? AND product_id=?", (cart["id"], pid))
-        flash("تم حذف الصنف من السلة.", "ok")
+        message = "تم حذف الصنف من السلة."
+        removed = True
+        flash(message, "ok")
     else:
         p = query("SELECT * FROM products WHERE id=?", (pid,), one=True)
         if p and qty <= p["stock"]:
             db.execute("UPDATE cart_items SET qty=? WHERE cart_id=? AND product_id=?",
                        (min(qty, 20), cart["id"], pid))
+            line_cents = p["price_cents"] * min(qty, 20)
         else:
-            flash(f"المخزون المتاح من «{p['name_ar']}» {p['stock']} قطعة بس." if p else "الصنف غير موجود.", "warn")
+            message = (f"المخزون المتاح من «{p['name_ar']}» {p['stock']} قطعة بس." if p else "الصنف غير موجود.")
+            flash(message, "warn")
     db.commit()
+    if wants_json():
+        count, total = cart_summary()
+        return jsonify(ok=not message or not message.startswith("المخزون"), message=message, count=count,
+                       total=egp(total), line=egp(line_cents), product_id=pid, removed=removed,
+                       empty=count == 0)
     return redirect(url_for("cart_page"))
 
 

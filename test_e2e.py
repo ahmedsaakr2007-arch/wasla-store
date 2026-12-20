@@ -99,7 +99,8 @@ ts = [threading.Thread(target=race) for _ in range(2)]
 [t.start() for t in ts]; [t.join() for t in ts]
 n = one("""SELECT COUNT(*) n FROM orders o JOIN order_items i ON i.order_id=o.id
            JOIN products p ON p.id=i.product_id
-           WHERE p.slug='car-magnet' AND o.status NOT IN ('cancelled','expired')""")["n"]
+           WHERE p.slug='car-magnet' AND o.status NOT IN ('cancelled','expired')
+             AND o.code NOT LIKE 'WS-DEMO%'""")["n"]
 ok("آخر قطعة: طلب واحد بس عدّى", stock_of("car-magnet") == 0 and n == 1, f"stock={stock_of('car-magnet')} orders={n}")
 
 # 9) الشحن من الجدول

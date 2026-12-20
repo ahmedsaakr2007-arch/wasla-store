@@ -3,7 +3,7 @@
   "buildCommand": "python release_smoke.py",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{app.py,seed.py,seeddata.py,make_images.py,schema.sql,templates/**,static/**}"
+      "includeFiles": "{app.py,seed.py,seeddata.py,photos.py,make_images.py,schema.sql,templates/**,static/**}"
     }
   }
 }

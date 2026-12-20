@@ -21,6 +21,21 @@
   {% if o.status == 'pending' and o.expires_at and not o.is_preview %}
   <p class="hint">حجز الأصناف محفوظ لحد {{ o.expires_at|cairo }}. لو الطلب ماتأكدش قبل الميعاد، الكميات بترجع للمخزون والطلب بيتقفل.</p>
   {% endif %}
+  {% set seq = ['pending', 'confirmed', 'shipped', 'delivered'] %}
+  {% if o.status in seq %}
+  {% set idx = seq.index(o.status) %}
+  <ol class="timeline">
+    {% for s in seq %}
+    <li class="{{ 'done' if loop.index0 < idx else ('now' if loop.index0 == idx else '') }}">
+      <span class="dot" aria-hidden="true">{{ '✓' if loop.index0 < idx else loop.index }}</span>
+      <div>
+        <b>{{ ORDER_STATUS[s] }}</b>
+        <span>{% if s == 'pending' %}الطلب اتسجل وبنتأكد من العنوان قبل الشحن.{% elif s == 'confirmed' %}الطلب اتأكد والأصناف اتحجزت من المخزن.{% elif s == 'shipped' %}الطلب خرج مع المندوب وجاي في الطريق.{% else %}الطلب وصل واتدفع للمندوب.{% endif %}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
   <table class="order-table">
     <tbody>
       {% for it in items %}

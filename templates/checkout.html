@@ -2,12 +2,20 @@
 {% block title %}إتمام الطلب | وصلة{% endblock %}
 {% block body %}
 <h1 class="page-title">إتمام الطلب</h1>
-<form class="checkout" method="post" action="{{ url_for('checkout_post') }}">
+<div class="steps" aria-label="خطوات الطلب">
+  <span class="step on"><i>1</i> بياناتك</span>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="step"><i>2</i> المراجعة</span>
+  <span class="sep" aria-hidden="true"></span>
+  <span class="step"><i>3</i> التأكيد</span>
+</div>
+
+<form class="checkout" method="post" action="{{ url_for('checkout_post') }}" data-checkout data-items-cents="{{ total }}">
   {{ csrf_field() }}
   <input type="hidden" name="checkout_key" value="{{ checkout_key }}">
   <div class="co-form">
     {% if preview %}
-    <p class="preview-note">الطلب ده معاينة: مش هيتشحن، ومفيش أي مبلغ هيتدفع.</p>
+    <p class="preview-note">معاينة الطلب دي مش هتتشحن، ومفيش أي مبلغ هيتدفع.</p>
     <fieldset>
       <legend>بيانات التوصيل</legend>
       <div class="fixed-data">
@@ -23,28 +31,31 @@
       </label>
     </fieldset>
     <p class="cod-note">مفيش دفع أونلاين ولا بيانات كارت، ومفيش أي طلب بيتم.</p>
-    <button class="btn btn-block" type="submit">اعرض تأكيد الطلب — <span id="btn-total">{{ total|egp }}</span></button>
+    <button class="btn btn-block btn-total" type="submit">اعرض تأكيد الطلب — <span id="btn-total">{{ total|egp }}</span></button>
     <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
     {% else %}
     <fieldset>
       <legend>بيانات التوصيل</legend>
       <label>الاسم بالكامل <input name="name" required minlength="3" maxlength="60" autocomplete="name" value="{{ request.form.get('name','') }}"></label>
-      <label>رقم الموبايل <input name="phone" required inputmode="numeric" pattern="01[0-9]{9}" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" value="{{ request.form.get('phone','') }}">
-        <span class="field-hint">بنستخدمه للتأكيد وللمندوب بس، ومش بيتبعت لأي حد تاني.</span></label>
-      <label>المحافظة
-        <select name="governorate" id="gov" required>
-          <option value="">اختار المحافظة</option>
-          {% for gv in govs %}<option value="{{ gv.governorate }}" data-cost="{{ gv.cost_cents }}" {{ 'selected' if request.form.get('governorate')==gv.governorate }}>{{ gv.governorate }} — {{ gv.cost_cents|egp }}</option>{% endfor %}
-        </select>
-      </label>
+      <div class="row2">
+        <label>رقم الموبايل <input name="phone" required inputmode="numeric" pattern="01[0-9]{9}" maxlength="11" placeholder="01xxxxxxxxx" autocomplete="tel" value="{{ request.form.get('phone','') }}">
+          <span class="field-hint">للتأكيد وللمندوب بس، ومش بيتبعت لأي حد تاني.</span></label>
+        <label>المحافظة
+          <select name="governorate" id="gov" required>
+            <option value="" data-cost="0">اختار المحافظة</option>
+            {% for gv in govs %}<option value="{{ gv.governorate }}" data-cost="{{ gv.cost_cents }}" {{ 'selected' if request.form.get('governorate')==gv.governorate }}>{{ gv.governorate }} — {{ gv.cost_cents|egp }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
       <label>العنوان بالتفصيل <textarea name="address" required minlength="8" maxlength="200" rows="2" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" autocomplete="street-address">{{ request.form.get('address','') }}</textarea></label>
       <label>ملاحظات للمندوب (اختياري) <input name="notes" maxlength="300" value="{{ request.form.get('notes','') }}"></label>
     </fieldset>
     <p class="cod-note"><b>الدفع عند الاستلام.</b> الطلب بيتسجل هنا، والدفع كاش للمندوب لما يوصلك، ومفيش دفع أونلاين ولا بيانات كارت.</p>
-    <button class="btn btn-block" type="submit">أكّد الطلب — <span id="btn-total">{{ total|egp }}</span></button>
+    <button class="btn btn-block btn-total" type="submit">أكّد الطلب — <span id="btn-total">{{ total|egp }}</span></button>
     <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
     {% endif %}
   </div>
+
   <aside class="co-side">
     <h2>الطلب</h2>
     <ul class="co-items">
@@ -53,6 +64,10 @@
     <p class="line"><span>إجمالي المنتجات</span><b>{{ total|egp }}</b></p>
     <p class="line"><span>الشحن</span><b id="ship">—</b></p>
     <p class="line total"><span>الإجمالي</span><b id="grand">{{ total|egp }}</b></p>
+    <ul class="trust">
+      {% if not preview %}<li><b>الدفع عند الاستلام</b> — مفيش دفع أونلاين</li>{% endif %}
+      <li><b>استبدال 14 يوم</b> لو فيه عيب</li>
+    </ul>
   </aside>
 </form>
 {% endblock %}

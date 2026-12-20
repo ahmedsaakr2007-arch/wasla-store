@@ -1,34 +1,48 @@
 {% extends "base.html" %}
 {% block title %}{{ p.name_ar }} | وصلة{% endblock %}
+{% block description %}{{ p.summary_ar }}{% endblock %}
 {% block body %}
-<nav class="crumbs"><a href="{{ url_for('home') }}">الرئيسية</a> / <a href="{{ url_for('home', cat=p.cat_slug) }}">{{ p.cat_name }}</a> / {{ p.name_ar }}</nav>
+<nav class="crumbs" aria-label="مسار الصفحة">
+  <a href="{{ url_for('home') }}">الرئيسية</a> /
+  <a href="{{ url_for('home', cat=p.cat_slug) }}">{{ p.cat_name }}</a> /
+  <span>{{ p.name_ar }}</span>
+</nav>
+
 <article class="product">
   <div class="gallery">
     {% if images %}
-    <img class="main-img" id="main-img" src="{{ images[0].path }}" alt="{{ images[0].alt_ar }}" width="480" height="480">
+    <img class="main-img" id="main-img" src="{{ images[0].path }}" alt="{{ images[0].alt_ar }}" width="1200" height="1200" fetchpriority="high">
     {% if images|length > 1 %}
     <div class="thumbs">
       {% for im in images %}
       <button type="button" class="thumb {{ 'on' if loop.first }}" data-src="{{ im.path }}" aria-label="{{ im.alt_ar }}">
-        <img src="{{ im.path }}" alt="{{ im.alt_ar }}" width="120" height="120" loading="lazy">
+        <img src="{{ im.path }}" alt="" width="160" height="160" loading="lazy">
       </button>
       {% endfor %}
     </div>
     {% endif %}
     {% else %}
-    <img class="main-img" src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="{{ p.name_ar }} — صورة توضيحية" width="480" height="480">
+    <img class="main-img" src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="{{ p.name_ar }} — صورة توضيحية" width="1200" height="1200">
     {% endif %}
-    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
   </div>
+
   <div class="p-info">
     {% set st = stock_label(p.stock) %}
     <span class="stock {{ st[1] }}">{{ st[0] }}</span>
     <h1>{{ p.name_ar }}</h1>
     <p class="p-summary">{{ p.summary_ar }}</p>
-    <p class="p-price"><b>{{ p.price_cents|egp }}</b>{% if p.old_price_cents %} <s>{{ p.old_price_cents|egp }}</s> <span class="save">−{{ p.price_cents|save_pct(p.old_price_cents) }}% · توفير {{ (p.old_price_cents - p.price_cents)|egp }}</span>{% endif %}</p>
+
+    <p class="p-price">
+      <b>{{ p.price_cents|egp }}</b>
+      {% if p.old_price_cents %}<s>{{ p.old_price_cents|egp }}</s>{% endif %}
+    </p>
+    {% if p.old_price_cents %}
+    <p class="save">توفير {{ (p.old_price_cents - p.price_cents)|egp }} (<span class="num">{{ p.price_cents|save_pct(p.old_price_cents) }}%</span>)</p>
+    {% endif %}
     <p class="p-stock-note">المخزون الحالي: <b>{{ p.stock }}</b> قطعة. الرقم ده بيتحدّث تلقائيًا مع كل طلب.</p>
+
     {% if p.stock > 0 %}
-    <form class="add-form" method="post" action="{{ url_for('cart_add') }}">
+    <form class="add-form" method="post" action="{{ url_for('cart_add') }}" data-add-form data-product-id="{{ p.id }}" data-name="{{ p.name_ar }}">
 {{ csrf_field() }}
       <input type="hidden" name="product_id" value="{{ p.id }}">
       <label class="qty">الكمية
@@ -39,14 +53,30 @@
     {% else %}
     <p class="out-note">المنتج مش متوفر دلوقتي: الكمية في المخزن صفر.</p>
     {% endif %}
+
+    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
+
     <ul class="p-facts">
       {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
       <li><b>الشحن</b><span>من {{ min_ship|egp }} حسب المحافظة، وبيظهر بالظبط قبل تأكيد الطلب</span></li>
       {% if not preview %}<li><b>التوصيل (تقديري)</b><span>1–3 أيام في القاهرة والجيزة، و3–5 أيام في باقي المحافظات</span></li>{% endif %}
       <li><b>الاستبدال</b><span>14 يوم لو فيه عيب أو مش مطابق للوصف</span></li>
     </ul>
+
+    {% if specs %}
+    <ul class="p-badges">
+      {% for k, v in specs.items() %}{% if loop.index <= 3 %}<li>{{ k }}: {{ v }}</li>{% endif %}{% endfor %}
+    </ul>
+    {% endif %}
   </div>
 </article>
+
+{% if p.stock > 0 %}
+<div class="sticky-buy" id="sticky-buy">
+  <span class="sb-price"><b>{{ p.price_cents|egp }}</b>{% if p.old_price_cents %}<s>{{ p.old_price_cents|egp }}</s>{% endif %}</span>
+  <button class="btn" type="button" data-sticky-add="{{ p.id }}" data-name="{{ p.name_ar }}">أضف للسلة</button>
+</div>
+{% endif %}
 
 <section class="specs">
   <h2>المواصفات</h2>
@@ -61,7 +91,7 @@
 
 {% if related %}
 <section class="related">
-  <h2>من نفس القسم</h2>
+  <div class="sec-head"><h2>من نفس القسم</h2></div>
   <div class="grid">{% for p in related %}{% include "card.html" %}{% endfor %}</div>
 </section>
 {% endif %}

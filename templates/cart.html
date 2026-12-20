@@ -6,27 +6,31 @@
 <div class="cart-wrap">
   <div class="cart-list">
     {% for r in rows %}
-    <div class="cart-row">
-      <img src="{{ r.img or url_for('static', filename='img/placeholder.svg') }}" alt="{{ r.name_ar }}" width="96" height="96" loading="lazy">
+    <div class="cart-row" data-row="{{ r.product_id }}">
+      <img src="{{ r.img or url_for('static', filename='img/placeholder.svg') }}" alt="{{ r.name_ar }}" width="192" height="192" loading="lazy">
       <div class="cr-main">
         <a class="cr-name" href="{{ url_for('product', slug=r.slug) }}">{{ r.name_ar }}</a>
         <span class="cr-price">{{ r.price_cents|egp }} للقطعة</span>
         {% if r.qty > r.stock %}<span class="stock out">المتاح {{ r.stock }} بس</span>{% endif %}
       </div>
-      <form class="cr-qty" method="post" action="{{ url_for('cart_update') }}">
+      <form class="cr-qty" method="post" action="{{ url_for('cart_update') }}" data-cart-form>
 {{ csrf_field() }}
         <input type="hidden" name="product_id" value="{{ r.product_id }}">
-        <label class="sr">الكمية</label>
-        <input type="number" name="qty" value="{{ r.qty }}" min="0" max="{{ [r.stock,20]|min }}" inputmode="numeric">
+        <div class="stepper">
+          <button type="button" data-step="-1" aria-label="قلل الكمية">−</button>
+          <input type="number" name="qty" value="{{ r.qty }}" min="0" max="{{ [r.stock,20]|min }}" inputmode="numeric" aria-label="الكمية">
+          <button type="button" data-step="1" aria-label="زود الكمية">+</button>
+        </div>
         <button class="btn btn-mini" type="submit">تحديث</button>
+        <button class="cr-remove" type="button" data-remove>امسح</button>
       </form>
-      <b class="cr-total">{{ (r.price_cents * r.qty)|egp }}</b>
+      <b class="cr-total" data-line-total>{{ (r.price_cents * r.qty)|egp }}</b>
     </div>
     {% endfor %}
   </div>
   <aside class="cart-side">
     <h2>ملخص الطلب</h2>
-    <p class="line"><span>إجمالي المنتجات</span><b>{{ total|egp }}</b></p>
+    <p class="line"><span>إجمالي المنتجات</span><b data-items-total>{{ total|egp }}</b></p>
     {% set ns = namespace(s=0) %}
     {% for r in rows %}{% if r.old_price_cents %}{% set ns.s = ns.s + (r.old_price_cents - r.price_cents) * r.qty %}{% endif %}{% endfor %}
     {% if ns.s > 0 %}<p class="line"><span>بتوفر</span><b class="save">{{ ns.s|egp }}</b></p>{% endif %}
@@ -35,15 +39,16 @@
     <p class="hint">الدفع عند الاستلام. مفيش دفع أونلاين ومفيش بيانات كارت.</p>
     <ul class="trust">
       {% if not preview %}
-      <li>تدفع للمندوب لما الطلب يوصلك</li>
-      <li>توصيل تقديري 1–3 أيام في القاهرة والجيزة، 3–5 في باقي المحافظات</li>
+      <li><b>تدفع للمندوب</b> لما الطلب يوصلك</li>
+      <li><b>توصيل تقديري</b> 1–3 أيام في القاهرة والجيزة، 3–5 في باقي المحافظات</li>
       {% endif %}
-      <li>استبدال 14 يوم لو فيه عيب أو مش مطابق للوصف</li>
+      <li><b>استبدال 14 يوم</b> لو فيه عيب أو مش مطابق للوصف</li>
     </ul>
+    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
   </aside>
 </div>
 {% else %}
-    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
+<p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
 <p class="empty">السلة فاضية. <a href="{{ url_for('home') }}">اتفرج على المنتجات</a>.</p>
 {% endif %}
 {% endblock %}

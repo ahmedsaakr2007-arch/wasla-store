@@ -3,25 +3,46 @@
 {% block body %}
 {% if not filtering %}
 <section class="hero">
-  <div class="hero-txt">
-    <p class="eyebrow">الدفع عند الاستلام</p>
-    <h1>شواحن وكابلات وسماعات، بأسعار مكتوبة ومخزون حقيقي</h1>
-    <p class="lead">كل حاجة على الصفحة موجودة في المخزن فعلاً. لو الكمية خلصت بتظهر «خلص» قبل ما تطلب، ومفيش مفاجآت في الحساب.</p>
+  <div class="hero-txt reveal">
+    <p class="eyebrow">توصيل لكل محافظات مصر</p>
+    <h1>إكسسوارات موبايل، أسعارها مكتوبة ومخزونها حقيقي</h1>
+    <p class="lead">شواحن وكابلات وباور بانك وسماعات، كلها بصور حقيقية ومواصفات واضحة. الكمية اللي على الصفحة هي اللي في المخزن، ولو خلصت بتظهر «خلص» قبل ما تطلب.</p>
     <div class="hero-actions">
-      <a class="btn" href="#products">اتفرج على المنتجات</a>
+      <a class="btn" href="#products">تسوّق كل المنتجات</a>
       <a class="btn btn-ghost" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
     </div>
+    <ul class="hero-facts">
+      {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
+      <li><b>شحن لكل المحافظات</b><span>من {{ min_ship|egp }} حسب المحافظة</span></li>
+      <li><b>استبدال 14 يوم</b><span>لو المنتج فيه عيب أو مش زي الوصف</span></li>
+    </ul>
   </div>
-  <ul class="hero-facts">
-    {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
-    <li><b>شحن لكل المحافظات</b><span>من {{ 45 }} ج.م حسب المحافظة</span></li>
-    <li><b>استبدال 14 يوم</b><span>لو المنتج فيه عيب أو مش زي الوصف</span></li>
-  </ul>
+  <div class="hero-media">
+    <img src="{{ hero_img }}" alt="شاحن لاسلكي بيشحن موبايل على مكتب" width="1200" height="1200" fetchpriority="high">
+  </div>
+</section>
+
+<section class="cat-sec">
+  <div class="sec-head">
+    <h2>اتفرج حسب القسم</h2>
+    <a class="hint" href="#products">كل المنتجات ←</a>
+  </div>
+  <div class="cat-tiles">
+    {% for c in cats %}
+    <a class="cat-tile" href="{{ url_for('home', cat=c.slug) }}">
+      <img src="{{ cat_imgs.get(c.slug, hero_img) }}" alt="{{ c.name_ar }}" loading="lazy" width="400" height="400">
+      <span>{{ c.name_ar }}</span>
+    </a>
+    {% endfor %}
+  </div>
 </section>
 
 {% if featured %}
 <section class="featured">
-  <h2>الأكثر طلبًا</h2>
+  <div class="sec-head">
+    <h2>الأكثر طلبًا</h2>
+    <p>المنتجات اللي بتتطلب أكتر من غيرنا</p>
+  </div>
   <div class="grid">
     {% for p in featured %}{% include "card.html" %}{% endfor %}
   </div>
@@ -30,38 +51,45 @@
 {% endif %}
 
 <section id="products" class="catalog">
-  <div class="catalog-head">
+  <div class="sec-head">
     <h2>{% if filtering %}نتايج البحث{% else %}كل المنتجات{% endif %}</h2>
-    <span class="count">{{ products|length }} منتج</span>
+    <span class="count" data-count>{{ products|length }} منتج</span>
   </div>
-  <form class="filters" method="get" action="{{ url_for('home') }}">
+
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="الأقسام">
+      <a class="chip {{ 'on' if not cat }}" href="{{ url_for('home', q=q or none) }}" data-cat="">كل الأقسام</a>
+      {% for c in cats %}
+      <a class="chip {{ 'on' if cat==c.slug }}" href="{{ url_for('home', cat=c.slug) }}" data-cat="{{ c.slug }}">{{ c.name_ar }}</a>
+      {% endfor %}
+    </div>
+    <div class="toolbar-row">
+      <button class="chip" type="button" data-toggle-filters aria-expanded="false">فلتر السعر</button>
+      <span class="count" data-count>{{ products|length }} منتج</span>
+      <label class="select-wrap">ترتيب
+        <select id="sort" name="sort">
+          <option value="featured" {{ 'selected' if sort=='featured' }}>المميز الأول</option>
+          <option value="price-asc" {{ 'selected' if sort=='price-asc' }}>الأرخص الأول</option>
+          <option value="price-desc" {{ 'selected' if sort=='price-desc' }}>الأغلى الأول</option>
+          <option value="new" {{ 'selected' if sort=='new' }}>الأحدث</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <form class="filters" id="filters" method="get" action="{{ url_for('home') }}">
     {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
-    <label>القسم
-      <select name="cat">
-        <option value="">كل الأقسام</option>
-        {% for c in cats %}<option value="{{ c.slug }}" {{ 'selected' if cat==c.slug }}>{{ c.name_ar }}</option>{% endfor %}
-      </select>
-    </label>
-    <label>من (ج.م) <input type="number" name="min" min="0" step="10" value="{{ pmin }}" inputmode="numeric"></label>
-    <label>لـ (ج.م) <input type="number" name="max" min="0" step="10" value="{{ pmax }}" inputmode="numeric"></label>
-    <label>ترتيب
-      <select name="sort">
-        <option value="featured" {{ 'selected' if sort=='featured' }}>المميز الأول</option>
-        <option value="price-asc" {{ 'selected' if sort=='price-asc' }}>الأرخص الأول</option>
-        <option value="price-desc" {{ 'selected' if sort=='price-desc' }}>الأغلى الأول</option>
-        <option value="new" {{ 'selected' if sort=='new' }}>الأحدث</option>
-      </select>
-    </label>
-    <button class="btn btn-sm" type="submit">طبّق</button>
+    <input type="hidden" name="cat" value="{{ cat }}" data-cat-input>
+    <input type="hidden" name="sort" value="{{ sort }}" data-sort-input>
+    <label>من (ج.م) <input type="number" name="min" min="0" step="10" value="{{ pmin }}" inputmode="numeric" placeholder="0"></label>
+    <label>لـ (ج.م) <input type="number" name="max" min="0" step="10" value="{{ pmax }}" inputmode="numeric" placeholder="2000"></label>
+    <button class="btn btn-sm" type="submit">طبّق الفلتر</button>
     {% if filtering %}<a class="clear" href="{{ url_for('home') }}">امسح الفلتر</a>{% endif %}
   </form>
 
-  {% if products %}
-    <div class="grid">
-      {% for p in products %}{% include "card.html" %}{% endfor %}
-    </div>
-  {% else %}
-    <p class="empty">مفيش منتجات مطابقة. جرّب كلمة تانية أو امسح الفلتر.</p>
-  {% endif %}
+  <div class="grid" id="grid">
+    {% for p in products %}{% include "card.html" %}{% endfor %}
+  </div>
+  <p class="empty" id="empty" {% if products %}hidden{% endif %}>مفيش منتجات مطابقة. جرّب كلمة تانية أو امسح الفلتر. <a href="{{ url_for('home') }}">شوف كل المنتجات</a></p>
 </section>
 {% endblock %}

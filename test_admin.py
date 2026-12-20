@@ -25,7 +25,8 @@ ok("تعديل السعر والخصم", r2["price_cents"] == 19900 and r2["old_
 
 # مخزون صفر
 page = Client().get("/p/" + SLUG)[1]
-ok("مخزون صفر: «خلص» ومفيش زرار إضافة", "خلص" in page and "أضف للسلة" not in page)
+ok("مخزون صفر: «خلص» ومفيش زرار إضافة للمنتج", "خلص" in page and "data-add-form" not in page
+   and "data-sticky-add" not in page)
 
 # رفع صورة
 import struct, zlib

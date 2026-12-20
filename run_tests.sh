@@ -7,8 +7,8 @@ export ADMIN_USERNAME=tester ADMIN_PASSWORD='TestAdmin#2026x'
 export ORDER_HOLD_MINUTES="${ORDER_HOLD_MINUTES:-1440}"
 python3 manage.py reset --yes >/dev/null
 python3 manage.py demo-seed >/dev/null
-ADMINS=$(python3 -c "import sqlite3;print(sqlite3.connect('instance/store.db').execute('select count(*) from admin_users').fetchone()[0])")
-if [ "$ADMINS" = "0" ]; then echo "PASS قاعدة العرض بتتسلّم من غير أي حساب إدارة"; else echo "FAIL قاعدة العرض فيها حساب إدارة"; exit 1; fi
+ADMINS=$(python3 -c "import sqlite3;print(sqlite3.connect('instance/store.db').execute(\"select group_concat(username) from admin_users\").fetchone()[0] or '')")
+if [ "$ADMINS" = "demo" ]; then echo "PASS قاعدة العرض فيها حساب العرض بس (demo)، ومفيش حساب إدارة حقيقي"; else echo "FAIL قاعدة العرض فيها حسابات إدارة غير حساب العرض: $ADMINS"; exit 1; fi
 python3 manage.py create-admin --username "$ADMIN_USERNAME" --password "$ADMIN_PASSWORD" >/dev/null
 python3 -m flask --app app run --port 5000 >/tmp/store-test.log 2>&1 &
 SRV=$!

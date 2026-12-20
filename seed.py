@@ -6,6 +6,7 @@ import os, sqlite3, json
 from werkzeug.security import generate_password_hash
 from seeddata import CATEGORIES, SHIPPING, PRODUCTS
 from make_images import make
+from photos import images_for
 
 DEMO_ADMIN = "demo"
 DEMO_ADMIN_PASSWORD = "demo1234"
@@ -43,7 +44,8 @@ def build():
             (p["slug"], p["name"], cats[p["cat"]], p["price"], p["old"], p["summary"],
              json.dumps(p["specs"], ensure_ascii=False), p["stock"], p["featured"]))
         pid = cur.lastrowid
-        for i, path in enumerate(make(p["slug"], p["kind"])):
+        paths = images_for(p["slug"]) or make(p["slug"], p["kind"])
+        for i, path in enumerate(paths):
             con.execute("INSERT INTO product_images(product_id,path,alt_ar,position) VALUES (?,?,?,?)",
                         (pid, path, f'{p["name"]} — صورة {i+1}', i))
     # حساب إدارة للتجربة: الباسورد مكتوب على صفحة الدخول، والبيانات كلها وهمية
