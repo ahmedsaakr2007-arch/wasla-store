@@ -1,24 +1,10 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "api/index.py",
-      "use": "@vercel/python",
-      "config": {
-        "includeFiles": [
-          "app.py",
-          "seed.db",
-          "schema.sql",
-          "templates/**",
-          "static/**"
-        ]
-      }
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python release_smoke.py",
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{app.py,seed.py,seeddata.py,make_images.py,schema.sql,templates/**,static/**}"
     }
-  ],
-  "routes": [
-    {
-      "src": "/(.*)",
-      "dest": "api/index.py"
-    }
-  ]
+  },
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }
