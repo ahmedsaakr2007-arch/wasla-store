@@ -5,5 +5,11 @@
     "api/index.py": {
       "includeFiles": "{app.py,seed.py,seeddata.py,make_images.py,schema.sql,templates/**,static/**}"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
 }
