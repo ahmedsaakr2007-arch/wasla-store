@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 
-PRODUCT_PATH = '/p/nonexistent-release-negative-fixture'
+PRODUCT_PATH = '/p/fast-charger-33w'
 PAGE_MARKERS = {
     '/': ('<h1', 'id="products"', PRODUCT_PATH),
     PRODUCT_PATH: ('<h1', 'class="product"', 'name="product_id"'),
