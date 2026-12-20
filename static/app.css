@@ -353,3 +353,46 @@ section h2{font-size:19px;margin-bottom:12px}
 .confirm-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 /* الأرقام (موبايل، أكواد) تتعرض من الشمال لليمين مهما كان اتجاه الصفحة */
 .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* One quiet line where the person acts, in place of a banner over the page. */
+.demo-note{font-size:14px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+
+/* House pass: every control at least 44px, no text under 14px. */
+.brand{min-height:44px}
+.brand small{font-size:14px}
+.cart-link{min-height:44px;font-size:14px}
+.nav a{min-height:44px;display:inline-flex;align-items:center;font-size:14px}
+.search button{font-size:14px;min-height:44px}
+.hint,.suggest .none,.p-stock-note,.cod-note,.line,.trust li{font-size:14px}
+.btn-mini{font-size:14px;min-height:44px;padding:8px 14px}
+
+/* Floor pass continued: short labels still get a 44px tap area, and the
+   last of the small type comes up to 14px. */
+.nav a{min-width:44px;justify-content:center;padding-inline:10px}
+.filters select,.filters input,.filters .btn{min-height:44px}
+.filters label{font-size:14px}
+footer a,.foot a{display:inline-flex;align-items:center;min-height:44px}
+.eyebrow{font-size:14px}
+.off-badge{font-size:14px;padding:3px 8px}
+.trust,.trust b,.trust span,.trust li{font-size:14px}
+.badge{font-size:14px}
+
+/* The three reassurance lines and the stock chip at the same floor. */
+.trust-strip,.trust-strip b,.trust-strip span{font-size:14px}
+.stock{font-size:14px;padding:2px 9px}
+s{font-size:14px}
+
+.hero-facts b,.hero-facts span{font-size:14px}
+.card-price s,.crumbs{font-size:14px}
+
+/* Footer and result count to the same floor. */
+.count,.foot-brand,footer,footer p,footer b,footer a,footer span,.site-foot,.site-foot p,.site-foot b,.site-foot a{font-size:14px}
+
+/* Product page, cart and policies to the same floor. */
+.p-facts li,.p-facts b,.p-facts span,.save{font-size:14px}
+.crumbs a{display:inline-flex;align-items:center;min-height:44px}
+.empty a,.empty .btn{display:inline-flex;align-items:center;min-height:44px}
+.specs th,.specs td{font-size:14px}
+.ship-table th,.ship-table td,.gov-table th,.gov-table td{font-size:14px}
+
+.crumbs a{min-width:44px;justify-content:center;padding-inline:6px}

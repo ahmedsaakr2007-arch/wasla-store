@@ -32,6 +32,7 @@
     {% if ns.s > 0 %}<p class="line"><span>بتوفر</span><b class="save">{{ ns.s|egp }}</b></p>{% endif %}
     <p class="line"><span>الشحن</span><span class="hint">من {{ min_ship|egp }} حسب المحافظة</span></p>
     <a class="btn btn-block" href="{{ url_for('checkout') }}">كمّل الطلب</a>
+    <p class="demo-note">نسخة تجريبية للعرض: كل البيانات هنا وهمية، مفيش طلبات حقيقية ولا دفع حقيقي.</p>
     <p class="hint">الدفع عند الاستلام. مفيش دفع أونلاين ومفيش بيانات كارت.</p>
     <ul class="trust">
       {% if not preview %}
