@@ -1,7 +1,8 @@
 <article class="card" data-product="{{ p.slug }}">
   <a class="card-img" href="{{ url_for('product', slug=p.slug) }}" aria-label="{{ p.name_ar }}">
     {% if p.old_price_cents %}<span class="off-badge">−{{ p.price_cents|save_pct(p.old_price_cents) }}%</span>{% endif %}
-    <img src="{{ p.img or url_for('static', filename='img/placeholder.svg') }}" alt="{{ p.name_ar }}" loading="lazy" width="600" height="600">
+    {% if p.img %}<img src="{{ p.img }}" alt="{{ p.name_ar }}" loading="lazy" width="600" height="600">
+    {% else %}<span class="ph-card" aria-hidden="true"><b>{{ p.name_ar }}</b></span>{% endif %}
     {% if p.img2 %}<img class="alt-img" src="{{ p.img2 }}" alt="" aria-hidden="true" loading="lazy" width="600" height="600">{% endif %}
   </a>
   <button class="qv-btn" type="button" data-qv="{{ p.slug }}" aria-label="نظرة سريعة على {{ p.name_ar }}">

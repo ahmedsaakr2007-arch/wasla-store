@@ -22,7 +22,7 @@
     </div>
     {% endif %}
     {% else %}
-    <img class="main-img" src="{{ url_for('static', filename='img/placeholder.svg') }}" alt="{{ p.name_ar }} — صورة توضيحية" width="1200" height="1200">
+    <div class="ph-card ph-main"><b>{{ p.name_ar }}</b><span>صور المنتج قريبًا</span></div>
     {% endif %}
   </div>
 
