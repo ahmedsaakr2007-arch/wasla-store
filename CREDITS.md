@@ -39,8 +39,14 @@
 | سماعة بلوتوث لاسلكية | `buds-air-1.jpg` | Modern Wireless Earbuds on White Background | Adrian Regeci | https://www.pexels.com/photo/30608591/ | Pexels License |
 | سماعة سلكية | `wired-earphones-1.jpg` | White Earphones in Close Up Photography | Nathan J Hilton | https://www.pexels.com/photo/10997634/ | Pexels License |
 
-## منتجات من غير صورة دلوقتي
+## تغييرات الكتالوج
 
-الجراب الشفاف (`clear-case`) وزجاج الحماية 9H (`glass-9h`) مالهمش صورة فوتوغرافية مطابقة لحد الآن،
-فبيتعرضوا ببطاقة نصية فيها اسم المنتج — مفيش رسمة ومفيش صورة قريبة بس مش مطابقة.
-| بلاطة قسم الحماية (صورة القسم) | `cat-protect.jpg` | Minimalist Smartphone Mockup on White Background | RDNE Stock project | https://www.pexels.com/photo/30930310/ | Pexels License |
+الجراب الشفاف وزجاج الحماية 9H اتشالوا من الكتالوج: مفيش صورة فوتوغرافية مطابقة ليهم في المكتبات
+المجانية، وصورة قريبة بس مش مطابقة أسوأ من منتج تاني. مكانهم أخدوه منتجين بنفس شريحة السعر
+وليهم صور مطابقة: **جراب سيليكون أخضر** (`clear-case`) و**كابل USB-C قصير نصف متر** (`usbc-short-05m`).
+حامل السيارة المغناطيسي كمان اتبدل بـ**حامل موبايل خشبي للمكتب** (`car-magnet`) بعد ما اتأكد إن مفيش
+صورة نظيفة للحامل المغناطيسي على خلفية فاتحة.
+
+| جراب سيليكون أخضر | `clear-case-1.jpg` | Green Iphone Case on White Surface | ready made | https://www.pexels.com/photo/5083490/ | Pexels License |
+| حامل موبايل معدني | `car-magnet-1.jpg` | Wooden Phone Stand on White Background | Cup of Couple | https://www.pexels.com/photo/15979610/ | Pexels License |
+| كابل USB-C قصير | `usbc-short-1.jpg` | Usb-C Cable On White Surface | ready made | https://www.pexels.com/photo/3921713/ | Pexels License |

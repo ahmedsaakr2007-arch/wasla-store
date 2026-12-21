@@ -15,8 +15,8 @@ PHOTOS = {
     "powerbank-20000": ["powerbank-20000-3.jpg"],
     "buds-air": ["buds-air-1.jpg"],
     "wired-earphones": ["wired-earphones-1.jpg"],
-    "clear-case": [],
-    "glass-9h": [],
+    "clear-case": ["clear-case-1.jpg"],
+    "usbc-short-05m": ["usbc-short-1.jpg"],
     "car-magnet": ["car-magnet-1.jpg"],
     "wireless-pad-15w": ["wireless-pad-15w-2.jpg", "wireless-pad-15w-1.jpg"],
 }
@@ -28,7 +28,7 @@ CATEGORY_IMAGES = {
     "cables": "/static/img/photos/usbc-braid-1m-3.jpg",
     "banks": "/static/img/photos/powerbank-10000-1.jpg",
     "audio": "/static/img/photos/buds-air-1.jpg",
-    "protect": "/static/img/photos/cat-protect.jpg",
+    "protect": "/static/img/photos/clear-case-1.jpg",
     "car": "/static/img/photos/car-magnet-1.jpg",
 }
 

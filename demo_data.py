@@ -10,7 +10,7 @@ def main():
                            gov="القليوبية", addr="وسط البلد، بنها")
     c2, _, _ = place_order(Client(), "powerbank-10000", 1, name="منى عبد الله", phone="01198765432",
                            gov="القاهرة", addr="مدينة نصر، القاهرة")
-    c3, _, _ = place_order(Client(), "glass-9h", 2, name="كريم فتحي", phone="01234567890",
+    c3, _, _ = place_order(Client(), "usbc-short-05m", 2, name="كريم فتحي", phone="01234567890",
                            gov="الإسكندرية", addr="العطارين، الإسكندرية")
     o2 = one("SELECT id FROM orders WHERE code=?", (c2,))["id"]
     o3 = one("SELECT id FROM orders WHERE code=?", (c3,))["id"]
