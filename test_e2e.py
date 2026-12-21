@@ -62,7 +62,7 @@ except sqlite3.IntegrityError as e:
     ok("قاعدة البيانات بترفض delivered→confirmed", "BAD_TRANSITION" in str(e), str(e))
 con.close()
 
-pid = product_id("glass-9h"); stock = stock_of("glass-9h")
+pid = product_id("usbc-short-05m"); stock = stock_of("usbc-short-05m")
 con = db()
 try:
     con.execute("UPDATE products SET stock=-1 WHERE id=?", (pid,)); con.commit()

@@ -54,7 +54,7 @@ ok("الرقم الصح بيفتح التفاصيل", "مدينة نصر" in str
 
 # 3) تحديد معدل فتح التفاصيل
 victim = Client()
-vcode, _, _ = place_order(victim, "glass-9h", 1)
+vcode, _, _ = place_order(victim, "usbc-short-05m", 1)
 attacker = Client()
 attacker.get("/order/" + vcode)
 codes = [attacker.post(f"/order/{vcode}/unlock", {"phone": "01000000000"})[0] for _ in range(7)]

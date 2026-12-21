@@ -7,7 +7,8 @@
   <div class="cart-list">
     {% for r in rows %}
     <div class="cart-row" data-row="{{ r.product_id }}">
-      <img src="{{ r.img or url_for('static', filename='img/placeholder.svg') }}" alt="{{ r.name_ar }}" width="192" height="192" loading="lazy">
+      {% if r.img %}<img src="{{ r.img }}" alt="{{ r.name_ar }}" width="192" height="192" loading="lazy">
+      {% else %}<span class="ph-card ph-sm" aria-hidden="true"><b>{{ r.name_ar }}</b></span>{% endif %}
       <div class="cr-main">
         <a class="cr-name" href="{{ url_for('product', slug=r.slug) }}">{{ r.name_ar }}</a>
         <span class="cr-price">{{ r.price_cents|egp }} للقطعة</span>

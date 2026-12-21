@@ -3,22 +3,21 @@
 {% block body %}
 {% if not filtering %}
 <section class="hero">
-  <div class="hero-txt reveal">
+  <img class="hero-img" src="{{ hero_img }}" alt="شاحن لاسلكي بيشحن موبايل على مكتب" width="1600" height="900" fetchpriority="high">
+  <span class="hero-shade" aria-hidden="true"></span>
+  <div class="hero-in">
     <p class="eyebrow">توصيل لكل محافظات مصر</p>
     <h1>إكسسوارات موبايل، أسعارها مكتوبة ومخزونها حقيقي</h1>
-    <p class="lead">شواحن وكابلات وباور بانك وسماعات، كلها بصور حقيقية ومواصفات واضحة. الكمية اللي على الصفحة هي اللي في المخزن، ولو خلصت بتظهر «خلص» قبل ما تطلب.</p>
+    <p class="lead">شواحن وكابلات وباور بانك وسماعات، بصور حقيقية ومواصفات واضحة. الكمية اللي على الصفحة هي اللي في المخزن.</p>
     <div class="hero-actions">
-      <a class="btn" href="#products">تسوّق كل المنتجات</a>
-      <a class="btn btn-ghost" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+      <a class="btn btn-light" href="#products">تسوّق كل المنتجات</a>
+      <a class="btn btn-ghost-light" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
     </div>
     <ul class="hero-facts">
       {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
       <li><b>شحن لكل المحافظات</b><span>من {{ min_ship|egp }} حسب المحافظة</span></li>
       <li><b>استبدال 14 يوم</b><span>لو المنتج فيه عيب أو مش زي الوصف</span></li>
     </ul>
-  </div>
-  <div class="hero-media">
-    <img src="{{ hero_img }}" alt="شاحن لاسلكي بيشحن موبايل على مكتب" width="1200" height="1200" fetchpriority="high">
   </div>
 </section>
 

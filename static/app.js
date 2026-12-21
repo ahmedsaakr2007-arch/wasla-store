@@ -395,20 +395,47 @@
   // ---------- شريط الشراء الثابت ----------
   var sticky = $("#sticky-buy");
   var addFormEl = $("[data-add-form]");
+  var galleryEl = $(".gallery");
   if (sticky && addFormEl && "IntersectionObserver" in window) {
+    // الشريط يظهر بس بعد ما المعرض والشكل الأساسي يخرجوا من الشاشة،
+    // عشان ما يغطّيش الصور المصغّرة في أي وضع تمرير.
+    var seen = { form: true, gal: true };
+    var sync = function () {
+      sticky.classList.toggle("show", !seen.form && !seen.gal);
+    };
     var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { sticky.classList.toggle("show", !en.isIntersecting); });
+      entries.forEach(function (en) { seen.form = en.isIntersecting; sync(); });
     }, { threshold: 0 });
     io.observe(addFormEl);
+    if (galleryEl) {
+      var io2 = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { seen.gal = en.isIntersecting; sync(); });
+      }, { threshold: 0 });
+      io2.observe(galleryEl);
+    }
   }
 
   // ---------- ظهور تدريجي ----------
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("motion");
     var rev = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("reveal"); rev.unobserve(en.target); }
+        if (en.isIntersecting) { en.target.classList.add("in", "reveal"); rev.unobserve(en.target); }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
     $$(".card, .cat-tile, .sec-head").forEach(function (el) { rev.observe(el); });
+    // شبكة أمان: لو المراقب ما اشتغلش لأي سبب، المحتوى يظهر على أي حال
+    setTimeout(function () {
+      $$(".card:not(.in), .cat-tile:not(.in), .sec-head:not(.in)").forEach(function (el) { el.classList.add("in"); });
+    }, 2500);
+  }
+
+  // ---------- صف الأقسام: ودّي القسم المختار لنص الشاشة ----------
+  var chipOn = $(".chip.on");
+  var chipRow = $(".chips");
+  if (chipOn && chipRow && chipOn.scrollIntoView) {
+    var y0 = window.scrollY;
+    try { chipOn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* ignore */ }
+    if (window.scrollY !== y0) window.scrollTo(0, y0);
   }
 })();

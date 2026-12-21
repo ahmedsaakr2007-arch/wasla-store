@@ -383,7 +383,7 @@ def card_json(p):
                 old=egp(p["old_price_cents"]) if p["old_price_cents"] else "",
                 off=save_pct(p["price_cents"], p["old_price_cents"]),
                 stock=p["stock"], stock_label=label, stock_cls=cls,
-                img=p["img"] or "/static/img/placeholder.svg", img2=p["img2"] or "")
+                img=p["img"] or "", img2=p["img2"] or "")
 
 
 @app.get("/api/products")
@@ -422,7 +422,7 @@ def api_product(slug):
                    price=egp(p["price_cents"]),
                    old=egp(p["old_price_cents"]) if p["old_price_cents"] else "",
                    stock=p["stock"], stock_label=label, stock_cls=cls,
-                   imgs=imgs or ["/static/img/placeholder.svg"],
+                   imgs=imgs or [],
                    specs=json.loads(p["specs_json"] or "{}"))
 
 
@@ -432,7 +432,7 @@ def api_cart():
     return jsonify(count=sum(r["qty"] for r in rows), total=egp(total),
                    items=[dict(id=r["product_id"], slug=r["slug"], name=r["name_ar"],
                                price=egp(r["price_cents"]), qty=r["qty"],
-                               img=r["img"] or "/static/img/placeholder.svg") for r in rows])
+                               img=r["img"] or "") for r in rows])
 
 
 @app.get("/p/<slug>")
