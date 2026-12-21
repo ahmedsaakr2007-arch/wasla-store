@@ -9,10 +9,11 @@
 </nav>
 
 <article class="product">
-  <div class="gallery">
+  <div class="gallery{{ ' two' if images and images|length > 1 }}">
     {% if images %}
     <img class="main-img" id="main-img" src="{{ images[0].path }}" alt="{{ images[0].alt_ar }}" width="1200" height="1200" fetchpriority="high">
     {% if images|length > 1 %}
+    <img class="alt-img" src="{{ images[1].path }}" alt="{{ images[1].alt_ar }}" width="1200" height="1200" loading="lazy">
     <div class="thumbs">
       {% for im in images %}
       <button type="button" class="thumb {{ 'on' if loop.first }}" data-src="{{ im.path }}" aria-label="{{ im.alt_ar }}">
