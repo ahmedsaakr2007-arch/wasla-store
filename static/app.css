@@ -33,6 +33,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top-strip .wrap{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding-block:8px}
 .top-strip span{display:inline-flex;align-items:center;gap:6px}
 .top-strip b{color:#fff;font-weight:600}
+.top-strip i{font-style:normal}
 
 .site-head{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:saturate(180%) blur(12px);
   border-bottom:1px solid var(--line)}
@@ -530,3 +531,11 @@ section{margin-top:clamp(38px,6vw,68px)}
 }
 .related .grid{display:flex;flex-wrap:wrap;justify-content:center}
 .related .card{flex:1 1 280px;max-width:420px}
+
+@media (max-width:599px){
+  .top-strip{font-size:14px;line-height:1.55}
+  .top-strip .ts-note{display:none}
+  .top-strip .wrap{display:block;text-align:center;padding-block:7px}
+  .top-strip span{display:block}
+  .top-strip span + span{margin-top:3px}
+}
