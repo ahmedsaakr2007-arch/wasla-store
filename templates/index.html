@@ -1,16 +1,22 @@
 {% extends "base.html" %}
 {% block title %}وصلة | إكسسوارات موبايل — توصيل لكل مصر{% endblock %}
+{% block preload %}<link rel="preload" as="image" href="{{ hero_img }}" fetchpriority="high">{% endblock %}
 {% block body %}
+{% set band_img = "/static/img/photos/band-ship.jpg" %}
 {% if not filtering %}
-<section class="hero">
-  <img class="hero-img" src="{{ hero_img }}" alt="شاحن لاسلكي بيشحن موبايل على مكتب" width="1600" height="900" fetchpriority="high">
+<section class="hero bleed">
+  <img class="hero-img" id="hero-img" src="{{ hero_img }}" alt="موبايل بيشحن على مكتب خشب بالليل" width="1600" height="900" fetchpriority="high" decoding="async">
   <span class="hero-shade" aria-hidden="true"></span>
   <div class="hero-in">
-    <p class="eyebrow">توصيل لكل محافظات مصر</p>
-    <h1>إكسسوارات موبايل، أسعارها مكتوبة ومخزونها حقيقي</h1>
-    <p class="lead">شواحن وكابلات وباور بانك وسماعات، بصور حقيقية ومواصفات واضحة. الكمية اللي على الصفحة هي اللي في المخزن.</p>
+    <p class="eyebrow">إكسسوارات موبايل · توصيل لكل مصر</p>
+    <h1 class="hero-h">
+      <span class="m"><span style="--i:0">شواحن وكابلات وسماعات</span></span>
+      <span class="m"><span style="--i:1">بأسعار مكتوبة</span></span>
+      <span class="m"><span style="--i:2">ومخزون حقيقي</span></span>
+    </h1>
+    <p class="lead">اثناشر منتج مختارين، كل واحد بصورته الحقيقية ومواصفاته وسعره. الكمية اللي على الصفحة هي اللي في المخزن، والدفع عند الاستلام.</p>
     <div class="hero-actions">
-      <a class="btn btn-light" href="#products">تسوّق كل المنتجات</a>
+      <a class="btn btn-light" href="#products">تسوّق المنتجات</a>
       <a class="btn btn-ghost-light" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
     </div>
     <ul class="hero-facts">
@@ -21,32 +27,21 @@
   </div>
 </section>
 
-<section class="cat-sec">
+<section class="rail-sec">
   <div class="sec-head">
     <h2>اتفرج حسب القسم</h2>
-    <a class="hint" href="#products">كل المنتجات ←</a>
+    <a class="sec-link" href="#products">كل المنتجات ←</a>
   </div>
-  <div class="cat-tiles">
+  <div class="rail">
     {% for c in cats %}
-    <a class="cat-tile" href="{{ url_for('home', cat=c.slug) }}">
-      <img src="{{ cat_imgs.get(c.slug, hero_img) }}" alt="{{ c.name_ar }}" loading="lazy" width="400" height="400">
-      <span>{{ c.name_ar }}</span>
+    <a class="tile" href="{{ url_for('home', cat=c.slug) }}" data-rv="up">
+      <img src="{{ cat_imgs.get(c.slug, hero_img) }}" alt="{{ c.name_ar }}" width="800" height="1000" decoding="async">
+      <span class="tile-name">{{ c.name_ar }}</span>
+      <span class="tile-count">{{ products|selectattr("cat_slug", "equalto", c.slug)|list|length }} منتج</span>
     </a>
     {% endfor %}
   </div>
 </section>
-
-{% if featured %}
-<section class="featured">
-  <div class="sec-head">
-    <h2>الأكثر طلبًا</h2>
-    <p>المنتجات اللي بتتطلب أكتر من غيرنا</p>
-  </div>
-  <div class="grid">
-    {% for p in featured %}{% include "card.html" %}{% endfor %}
-  </div>
-</section>
-{% endif %}
 {% endif %}
 
 <section id="products" class="catalog">
@@ -55,16 +50,15 @@
     <span class="count" data-count>{{ products|length }} منتج</span>
   </div>
 
-  <div class="toolbar">
+  <div class="bar">
     <div class="chips" role="group" aria-label="الأقسام">
       <a class="chip {{ 'on' if not cat }}" href="{{ url_for('home', q=q or none) }}" data-cat="">كل الأقسام</a>
       {% for c in cats %}
       <a class="chip {{ 'on' if cat==c.slug }}" href="{{ url_for('home', cat=c.slug) }}" data-cat="{{ c.slug }}">{{ c.name_ar }}</a>
       {% endfor %}
     </div>
-    <div class="toolbar-row">
-      <button class="chip" type="button" data-toggle-filters aria-expanded="false">فلتر السعر</button>
-      <span class="count" data-count>{{ products|length }} منتج</span>
+    <div class="bar-end">
+      <button class="chip" type="button" data-toggle-filters aria-expanded="false">السعر</button>
       <label class="select-wrap">ترتيب
         <select id="sort" name="sort">
           <option value="featured" {{ 'selected' if sort=='featured' }}>المميز الأول</option>
@@ -91,4 +85,21 @@
   </div>
   <p class="empty" id="empty" {% if products %}hidden{% endif %}>مفيش منتجات مطابقة. جرّب كلمة تانية أو امسح الفلتر. <a href="{{ url_for('home') }}">شوف كل المنتجات</a></p>
 </section>
+
+{% if not filtering %}
+<section class="band bleed">
+  <img src="{{ band_img }}" alt="مندوب توصيل على موتوسيكل في الشارع" width="1600" height="600" loading="lazy" decoding="async">
+  <div class="band-in">
+    <h2>بنوصّل لكل محافظات مصر</h2>
+    <p>من القليوبية لأسوان، الشحن بيتحسب بالمحافظة وبيظهر قبل ما تأكد الطلب{% if not preview %}، وتدفع كاش للمندوب لما يوصلك{% endif %}.</p>
+    <a class="btn btn-light" href="{{ url_for('policies') }}#shipping">مصاريف الشحن</a>
+  </div>
+</section>
+
+<section class="promise">
+  <div><b>أسعار مكتوبة</b><span>السعر اللي على البطاقة هو اللي بتدفعه، ومفيش إضافات عند الدفع.</span></div>
+  <div><b>مخزون حقيقي</b><span>الكمية اللي على الصفحة هي اللي في المخزن، وبتتخصم أول ما تحجز.</span></div>
+  <div><b>استبدال 14 يوم</b><span>لو فيه عيب أو مش زي الوصف، بنستبدله من غير أسئلة.</span></div>
+</section>
+{% endif %}
 {% endblock %}
