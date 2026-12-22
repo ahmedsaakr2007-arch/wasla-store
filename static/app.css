@@ -530,3 +530,10 @@ section{margin-top:clamp(38px,6vw,68px)}
 }
 .related .grid{display:flex;flex-wrap:wrap;justify-content:center}
 .related .card{flex:1 1 280px;max-width:420px}
+
+@media (max-width:599px){
+  .top-strip{font-size:14px;line-height:1.55}
+  .top-strip .wrap{display:block;text-align:center;padding-block:7px}
+  .top-strip span{display:block}
+  .top-strip span + span{margin-top:3px}
+}
