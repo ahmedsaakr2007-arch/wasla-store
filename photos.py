@@ -1,11 +1,10 @@
 # -*- coding: utf-8 -*-
-"""صور المنتجات: صور فوتوغرافية من Pexels برخصة Pexels المجانية.
+"""صور الواجهة: صور فوتوغرافية من Pexels برخصة Pexels المجانية.
 
-كل صورة اتقارنت بصريًا مع المنتج اللي هي معروضة عليه، واتقصّت مربع 1200×1200.
-الاعتمادات كاملة (الرابط والمصور والرخصة) في CREDITS.md.
+الهيرو وبلاطات الأقسام وشريط الشحن صور منفصلة عن صور المنتجات، ومفيش صورة بتتكرر
+في الصفحة الواحدة. الاعتمادات كاملة (الرابط والمصور والرخصة) في CREDITS.md.
 """
 
-# slug المنتج -> ملفات الصور بالترتيب
 PHOTOS = {
     "fast-charger-33w": ["fast-charger-33w-1.jpg"],
     "mini-charger-20w": ["mini-charger-20w-1.jpg", "mini-charger-20w-2.jpg"],
@@ -21,18 +20,18 @@ PHOTOS = {
     "wireless-pad-15w": ["wireless-pad-15w-2.jpg", "wireless-pad-15w-1.jpg"],
 }
 
-# صور مشتركة: الهيرو وبلاطات الأقسام (من نفس المجموعة المعتمدة)
-HERO = "/static/img/photos/wireless-pad-15w-3.jpg"
+HERO = "/static/img/photos/hero.jpg"
+BAND = "/static/img/photos/band-ship.jpg"
 CATEGORY_IMAGES = {
-    "chargers": "/static/img/photos/fast-charger-33w-1.jpg",
-    "cables": "/static/img/photos/usbc-braid-1m-3.jpg",
-    "banks": "/static/img/photos/powerbank-10000-1.jpg",
-    "audio": "/static/img/photos/buds-air-1.jpg",
-    "protect": "/static/img/photos/clear-case-1.jpg",
-    "car": "/static/img/photos/car-magnet-1.jpg",
+    "chargers": "/static/img/photos/cat-chargers.jpg",
+    "cables": "/static/img/photos/cat-cables.jpg",
+    "banks": "/static/img/photos/cat-banks.jpg",
+    "audio": "/static/img/photos/cat-audio.jpg",
+    "protect": "/static/img/photos/cat-protect.jpg",
+    "car": "/static/img/photos/cat-car.jpg",
 }
 
 
 def images_for(slug):
-    """مسارات صور المنتج زي ما بتتخزن في product_images.path."""
+    """مسارات صور المنتج زي ما بتتخزن في product_image.path."""
     return ["/static/img/photos/" + name for name in PHOTOS.get(slug, [])]
