@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}وصلة | إكسسوارات موبايل{% endblock %}</title>
-<meta name="theme-color" content="#10265c">
+<meta name="theme-color" content="#0b0e14">
 <meta name="description" content="{% block description %}وصلة — إكسسوارات موبايل: شواحن وكابلات وباور بانك وسماعات، أسعار مكتوبة ومخزون حقيقي وتوصيل لكل محافظات مصر.{% endblock %}">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2310265c'/><path d='M22 20h8v12h12V20h8v24h-8V32H30v12h-8z' fill='%23e5482f'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b0e14'/><path d='M22 20h8v12h12V20h8v24h-8V32H30v12h-8z' fill='%23e5482f'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+{% block preload %}{% endblock %}
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
@@ -35,17 +36,15 @@
       <div class="suggest" id="suggest" hidden></div>
     </form>
     <button class="cart-link" type="button" data-open-cart aria-controls="cart-drawer">
-      <svg class="cart-ico" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.3 10.2A2 2 0 0 0 9.6 15.7h8.1a2 2 0 0 0 2-1.6L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.6" fill="currentColor"/><circle cx="18" cy="19" r="1.6" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 4h2.2l2.3 10.2A2 2 0 0 0 9.6 15.7h8.1a2 2 0 0 0 2-1.6L21 8H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19" r="1.6" fill="currentColor"/><circle cx="18" cy="19" r="1.6" fill="currentColor"/></svg>
       <span>السلة</span>
       <b class="badge" data-cart-count>{{ cart_count }}</b>
     </button>
   </div>
-  <nav class="nav wrap" aria-label="الأقسام">
-    <a href="{{ url_for('home') }}" class="{{ 'on' if not request.args.get('cat') }}">كل المنتجات</a>
-    {% for c in (cats if cats is defined else []) %}
-      <a href="{{ url_for('home', cat=c.slug) }}" class="{{ 'on' if request.args.get('cat')==c.slug }}">{{ c.name_ar }}</a>
-    {% endfor %}
-    <a href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+  <nav class="nav wrap" aria-label="روابط المتجر">
+    <a href="{{ url_for('home') }}" class="{{ 'on' if request.endpoint == 'home' and not request.args.get('cat') }}">كل المنتجات</a>
+    <a href="{{ url_for('policies') }}" class="{{ 'on' if request.endpoint == 'policies' }}">الشحن والاستبدال</a>
+    <a href="{{ url_for('cart_page') }}" class="{{ 'on' if request.endpoint == 'cart_page' }}">السلة</a>
   </nav>
 </header>
 <main class="wrap">
@@ -80,7 +79,7 @@
          {% if not preview %}<a href="{{ url_for('admin_login') }}">دخول إدارة المتجر</a>{% endif %}</p>
     </div>
   </div>
-  <p class="wrap foot-note">© {{ now_year }} وصلة — إكسسوارات موبايل. كل الحقوق محفوظة.</p>
+  <p class="wrap foot-note">© {{ now_year }} وصلة — إكسسوارات موبايل. كل الحقوق محفوظة. المتجر نموذج عرض: الأسماء والأسعار والطلبات وهمية ومفيش دفع حقيقي.</p>
 </footer>
 
 <div class="overlay" id="overlay" hidden></div>
@@ -98,9 +97,5 @@
     <a class="btn btn-block" href="{{ url_for('cart_page') }}">راجع السلة وكمّل</a>
   </div>
 </aside>
-
-<div class="qv" id="qv" aria-hidden="true" role="dialog" aria-modal="true" aria-label="نظرة سريعة">
-  <div class="qv-card" id="qv-card"></div>
-</div>
 </body>
 </html>

@@ -1,11 +1,8 @@
-// وصلة — طبقة التفاعل: بحث فوري، سلة بدرج، فلترة من غير إعادة تحميل،
-// نظرة سريعة، معرض صور، حساب الشحن، وشريط الشراء الثابت على الموبايل.
 (function () {
   "use strict";
 
   var csrfMeta = document.querySelector('meta[name="csrf-token"]');
   var CSRF = csrfMeta ? csrfMeta.getAttribute("content") : "";
-  var body = document.body;
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var fmt = function (cents) { return (cents / 100).toLocaleString("en-US", { maximumFractionDigits: 0 }) + " ج.م"; };
@@ -23,7 +20,6 @@
     $$("[data-cart-count]").forEach(function (el) { el.textContent = n; });
   }
 
-  // ---------- بحث فوري ----------
   var input = $("#q");
   var box = $("#suggest");
   if (input && box) {
@@ -71,7 +67,6 @@
     input.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
   }
 
-  // ---------- درج السلة ----------
   var drawer = $("#cart-drawer");
   var overlay = $("#overlay");
   var drawerBody = $("#drawer-body");
@@ -167,7 +162,6 @@
   if (overlay) overlay.addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
 
-  // ---------- إضافة للسلة ----------
   function addToCart(id, qty) {
     return post("/cart/add", { product_id: id, qty: qty || 1 }).then(function (d) {
       if (d && d.ok) { setCount(d.count); openDrawer(); }
@@ -199,9 +193,7 @@
     });
   }
 
-  // ---------- السلة: عدّاد الكمية ----------
   $$("[data-cart-form]").forEach(function (form) {
-    var row = form.closest("[data-row]");
     var qty = form.querySelector('input[name="qty"]');
     var pid = form.querySelector('input[name="product_id"]').value;
     var max = parseInt(qty.getAttribute("max") || "20", 10);
@@ -223,23 +215,24 @@
     form.addEventListener("submit", function (e) { e.preventDefault(); push(); });
   });
 
-  // ---------- الفلترة والترتيب ----------
   var grid = $("#grid");
+
   function cardHTML(p) {
-    var badge = p.old ? '<span class="off-badge">−' + p.off + '%</span>' : "";
-    var alt = p.img2 ? '<img class="alt-img" src="' + p.img2 + '" alt="" aria-hidden="true" loading="lazy">' : "";
-    var old = p.old ? "<s>" + p.old + "</s>" : "";
+    var badge = p.old ? '<span class="card-badge">−' + p.off + '%</span>' : '';
+    var media = p.img
+      ? '<img class="card-photo" src="' + p.img + '" alt="' + p.name + '" width="800" height="1000" loading="lazy" decoding="async">'
+      : '<span class="ph-card"><b>' + p.name + '</b></span>';
+    var old = p.old ? '<s>' + p.old + '</s>' : '';
     var add = p.stock > 0
-      ? '<button class="card-add" type="button" data-add="' + p.id + '">أضف للسلة</button>'
-      : '<button class="card-add" type="button" disabled>خلص</button>';
+      ? '<button class="card-add" type="button" data-add="' + p.id + '" data-name="' + p.name + '" aria-label="أضف ' + p.name + ' للسلة">' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'
+      : '<span class="card-out">خلص</span>';
     return '<article class="card" data-product="' + p.slug + '">' +
-      '<a class="card-img" href="/p/' + p.slug + '" aria-label="' + p.name + '">' + badge +
-      '<img src="' + p.img + '" alt="' + p.name + '" loading="lazy">' + alt + '</a>' +
-      '<button class="qv-btn" type="button" data-qv="' + p.slug + '" aria-label="نظرة سريعة على ' + p.name + '">' +
-      '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg></button>' +
-      '<div class="card-body"><span class="stock ' + p.stock_cls + '">' + p.stock_label + '</span>' +
-      '<a class="card-name" href="/p/' + p.slug + '">' + p.name + '</a>' +
-      '<span class="card-price"><b>' + p.price + '</b>' + old + '</span>' + add + '</div></article>';
+      '<a class="card-media" href="/p/' + p.slug + '" aria-label="' + p.name + '">' + media +
+      '<span class="card-scrim" aria-hidden="true"></span>' + badge +
+      '<span class="card-body"><span class="card-name">' + p.name + '</span>' +
+      '<span class="card-meta">' + p.stock_label + '</span>' +
+      '<span class="card-price"><b>' + p.price + '</b>' + old + '</span></span></a>' + add + '</article>';
   }
 
   function applyFilters(params) {
@@ -251,8 +244,7 @@
         $$("[data-count]").forEach(function (el) { el.textContent = data.count + " منتج"; });
         var empty = $("#empty");
         if (empty) empty.hidden = data.count > 0;
-        var url = "/" + (qs.toString() ? "?" + qs.toString() : "");
-        history.replaceState(null, "", url);
+        history.replaceState(null, "", "/" + (qs.toString() ? "?" + qs.toString() : ""));
       })
       .catch(function () {});
   }
@@ -277,7 +269,7 @@
       var params = currentFilters();
       var cat = a.getAttribute("data-cat");
       if (cat) params.cat = cat; else delete params.cat;
-      var hidden = $('[data-cat-input]');
+      var hidden = $("[data-cat-input]");
       if (hidden) hidden.value = cat;
       applyFilters(params);
     });
@@ -288,7 +280,7 @@
     sortSel.addEventListener("change", function () {
       var params = currentFilters();
       params.sort = sortSel.value;
-      var hs = $('[data-sort-input]');
+      var hs = $("[data-sort-input]");
       if (hs) hs.value = sortSel.value;
       applyFilters(params);
     });
@@ -299,8 +291,7 @@
     filters.addEventListener("submit", function (e) {
       e.preventDefault();
       applyFilters(currentFilters());
-      var f = $("#filters");
-      if (f) f.classList.remove("open");
+      filters.classList.remove("open");
     });
   }
 
@@ -312,49 +303,6 @@
     });
   }
 
-  // ---------- نظرة سريعة ----------
-  var qv = $("#qv");
-  var qvCard = $("#qv-card");
-
-  function closeQV() {
-    if (!qv) return;
-    qv.classList.remove("show");
-    qv.setAttribute("aria-hidden", "true");
-    document.documentElement.style.overflow = "";
-  }
-
-  document.addEventListener("click", function (e) {
-    var btn = e.target.closest("[data-qv]");
-    if (!btn) return;
-    e.preventDefault();
-    fetch("/api/product/" + btn.getAttribute("data-qv"), { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.json(); })
-      .then(function (p) {
-        var price = '<b>' + p.price + '</b>' + (p.old ? " <s>" + p.old + "</s>" : "");
-        var add = p.stock > 0
-          ? '<button class="btn" type="button" data-add="' + p.id + '">أضف للسلة</button>'
-          : '<span class="stock out">خلص</span>';
-        qvCard.innerHTML =
-          '<button class="qv-close" type="button" data-close-qv aria-label="اقفل">✕</button>' +
-          '<div class="qv-media"><img src="' + p.imgs[0] + '" alt="' + p.name + '"></div>' +
-          '<div class="qv-info"><span class="stock ' + p.stock_cls + '">' + p.stock_label + '</span>' +
-          "<h3>" + p.name + "</h3><p>" + p.summary + "</p>" +
-          '<div class="qv-price">' + price + "</div>" +
-          '<div class="qv-actions">' + add + '<a class="btn btn-ghost" href="/p/' + p.slug + '">الصفحة الكاملة</a></div>' +
-          '<p class="hint">الشحن بيتحسب حسب المحافظة عند إتمام الطلب.</p></div>';
-        qv.classList.add("show");
-        qv.setAttribute("aria-hidden", "false");
-        document.documentElement.style.overflow = "hidden";
-      })
-      .catch(function () {});
-  });
-
-  document.addEventListener("click", function (e) {
-    if (e.target.closest("[data-close-qv]") || e.target === qv) closeQV();
-  });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeQV(); });
-
-  // ---------- معرض صور المنتج ----------
   var main = $("#main-img");
   var thumbs = $$(".thumb");
   if (main && thumbs.length) {
@@ -367,7 +315,6 @@
     });
   }
 
-  // ---------- حساب الشحن ----------
   var gov = $("#gov");
   var ship = $("#ship");
   var grand = $("#grand");
@@ -392,17 +339,12 @@
     update();
   }
 
-  // ---------- شريط الشراء الثابت ----------
   var sticky = $("#sticky-buy");
   var addFormEl = $("[data-add-form]");
   var galleryEl = $(".gallery");
   if (sticky && addFormEl && "IntersectionObserver" in window) {
-    // الشريط يظهر بس بعد ما المعرض والشكل الأساسي يخرجوا من الشاشة،
-    // عشان ما يغطّيش الصور المصغّرة في أي وضع تمرير.
     var seen = { form: true, gal: true };
-    var sync = function () {
-      sticky.classList.toggle("show", !seen.form && !seen.gal);
-    };
+    var sync = function () { sticky.classList.toggle("show", !seen.form && !seen.gal); };
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { seen.form = en.isIntersecting; sync(); });
     }, { threshold: 0 });
@@ -415,27 +357,43 @@
     }
   }
 
-  // ---------- ظهور تدريجي ----------
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce && "IntersectionObserver" in window) {
     document.documentElement.classList.add("motion");
+    requestAnimationFrame(function () { document.documentElement.classList.add("hero-ready"); });
     var rev = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
-        if (en.isIntersecting) { en.target.classList.add("in", "reveal"); rev.unobserve(en.target); }
+        if (en.isIntersecting) { en.target.classList.add("in"); rev.unobserve(en.target); }
       });
-    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
-    $$(".card, .cat-tile, .sec-head").forEach(function (el) { rev.observe(el); });
-    // شبكة أمان: لو المراقب ما اشتغلش لأي سبب، المحتوى يظهر على أي حال
+    }, { threshold: 0.06, rootMargin: "0px 0px -6% 0px" });
+    $$("[data-rv]").forEach(function (el, i) {
+      el.style.setProperty("--d", ((i % 3) * 90) + "ms");
+      rev.observe(el);
+    });
+    var heroImg = $("#hero-img");
+    if (heroImg) {
+      var ticking = false;
+      window.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () {
+          var y = Math.min(window.scrollY, window.innerHeight);
+          heroImg.style.transform = "translate3d(0," + (y * 0.09).toFixed(1) + "px,0)";
+          ticking = false;
+        });
+      }, { passive: true });
+    }
     setTimeout(function () {
-      $$(".card:not(.in), .cat-tile:not(.in), .sec-head:not(.in)").forEach(function (el) { el.classList.add("in"); });
-    }, 2500);
+      $$("[data-rv]:not(.in)").forEach(function (el) { el.classList.add("in"); });
+      document.documentElement.classList.add("hero-ready");
+    }, 2600);
   }
 
-  // ---------- صف الأقسام: ودّي القسم المختار لنص الشاشة ----------
   var chipOn = $(".chip.on");
   var chipRow = $(".chips");
   if (chipOn && chipRow && chipOn.scrollIntoView) {
     var y0 = window.scrollY;
-    try { chipOn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) { /* ignore */ }
+    try { chipOn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
     if (window.scrollY !== y0) window.scrollTo(0, y0);
   }
 })();
