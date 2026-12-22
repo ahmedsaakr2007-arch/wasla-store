@@ -90,7 +90,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .flash.warn{background:var(--warn-soft);border-color:#f6dcbb;color:#8a4708}
 
 .hero{position:relative;display:grid;align-content:end;overflow:hidden;background:#07090e;isolation:isolate;
-  min-height:min(88vh,780px)}
+  margin-top:0;min-height:min(88vh,780px)}
 .hero-img{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;object-position:50% 42%;z-index:-2}
 .hero-shade{position:absolute;inset:0;z-index:-1;background:
   linear-gradient(to left,rgba(7,9,14,.78) 0%,rgba(7,9,14,.5) 42%,rgba(7,9,14,.1) 100%),
@@ -510,8 +510,10 @@ section{margin-top:clamp(38px,6vw,68px)}
 }
 @media (max-width:599px){
   .brand small{display:none}
-  .head-in{grid-template-columns:auto 1fr auto;gap:10px}
-  .cart-link span{display:none}
+  .head-in{grid-template-columns:1fr auto;row-gap:10px;padding-block:10px}
+  .brand{grid-column:1;grid-row:1}
+  .cart-link{grid-column:2;grid-row:1;justify-self:end}
+  .search{grid-column:1/-1;grid-row:2}
   .hero{min-height:min(84vh,660px)}
   .card-name{font-size:16px}
   .card-body{inset-inline:14px;bottom:14px}
