@@ -37,7 +37,7 @@ c._tok = None
 ok("الدخول للتجربة اشتغل", st in (200, 302), st)
 st, admin = c.get("/admin")
 ok("لوحة الإدارة فتحت من غير كلمة سر", st == 200 and "لوحة إدارة المتجر" in admin, st)
-ok("الشريط ظاهر جوه التجربة", "نسخة تجريبية" in admin and "اقفل التجربة" in admin)
+ok("زرار إنهاء الجلسة في الفوتر", "إنهاء الجلسة" in admin and "demo-bar" not in admin)
 ok("فيها بيانات تجريبية", "WS-DEMO" in admin or "عميل تجريبي" in admin)
 
 # 3) تغيير حالة طلب جوه التجربة مبيوصلش للقاعدة الحقيقية
@@ -54,7 +54,7 @@ c2 = Client()
 c2.post("/demo/start", {})
 c2._tok = None
 st, admin2 = c2.get("/admin")
-ok("زائر تاني دخل نسخته", st == 200 and "نسخة تجريبية" in admin2, st)
+ok("زائر تاني دخل نسخته", st == 200 and "إنهاء الجلسة" in admin2, st)
 ok("التغيير اللي عملته مش ظاهر عند التاني", "WS-DEMO01" in admin2)
 
 # 5) قفل التجربة بيمسح النسخة
