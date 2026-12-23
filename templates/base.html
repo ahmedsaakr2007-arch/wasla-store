@@ -25,6 +25,9 @@
 </div>
 <header class="site-head">
   <div class="wrap head-in">
+    <button class="burger" type="button" data-open-menu aria-controls="menu-drawer" aria-expanded="false" aria-label="افتح القائمة">
+      <span aria-hidden="true"></span>
+    </button>
     <a class="brand" href="{{ url_for('home') }}" aria-label="وصلة — الصفحة الرئيسية">
       <i aria-hidden="true">و</i>
       <span><b>وصلة</b><small>إكسسوارات موبايل</small></span>
@@ -95,6 +98,27 @@
     <p class="line"><span>الإجمالي</span><b data-drawer-total>0 ج.م</b></p>
     <p class="hint">الشحن بيتحسب حسب المحافظة في صفحة إتمام الطلب.</p>
     <a class="btn btn-block" href="{{ url_for('cart_page') }}">راجع السلة وكمّل</a>
+  </div>
+</aside>
+<aside class="menu-drawer" id="menu-drawer" aria-label="قائمة المتجر" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>القائمة</h2>
+    <button class="drawer-close" type="button" data-close-menu aria-label="اقفل القائمة">✕</button>
+  </div>
+  <nav class="menu-nav" aria-label="روابط المتجر">
+    <a href="{{ url_for('home') }}">كل المنتجات</a>
+    <a href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+    <a href="{{ url_for('cart_page') }}">السلة</a>
+  </nav>
+  <div class="menu-sec">
+    <p class="menu-title">الأقسام</p>
+    {% for c in cats %}
+    <a href="{{ url_for('home', cat=c.slug) }}">{{ c.name_ar }}</a>
+    {% endfor %}
+  </div>
+  <div class="menu-foot">
+    <b>الدفع عند الاستلام</b>
+    <span>شحن لكل محافظات مصر · استبدال 14 يوم</span>
   </div>
 </aside>
 </body>
