@@ -12,6 +12,7 @@ from flask import (Flask, g, session, request, redirect, url_for, render_templat
                    flash, abort, jsonify, make_response)
 from markupsafe import Markup
 from itsdangerous import BadSignature, URLSafeSerializer
+import demo
 from photos import HERO, CATEGORY_IMAGES
 from werkzeug.security import check_password_hash
 
@@ -61,7 +62,8 @@ UPLOAD_TYPES = {"png": b"\x89PNG\r\n\x1a\n", "jpg": b"\xff\xd8\xff", "webp": b"R
 # ---------- قاعدة البيانات ----------
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB_PATH)
+        # زائر التجربة بيقرأ ويكتب على نسخته هو، مش على قاعدة المتجر.
+        g.db = sqlite3.connect(g.get("db_path") or DB_PATH)
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
@@ -108,8 +110,26 @@ app.jinja_env.globals["csrf_token"] = csrf_token
 
 
 @app.before_request
+def demo_session():
+    """توجيه زائر التجربة لنسخته، قبل أي قراءة من القاعدة."""
+    g.demo = False
+    token = session.get("demo")
+    if not token:
+        return None
+    path = demo.path(token)
+    if not path:
+        session.pop("demo", None)
+        session.pop("admin", None)
+        flash("خلصت الجلسة التجريبية. تقدر تبدأ واحدة جديدة من الصفحة الرئيسية.", "warn")
+        return redirect(url_for("home"))
+    g.db_path = path
+    g.demo = True
+    return None
+
+
+@app.before_request
 def preview_locks_admin():
-    if PREVIEW and (request.path == "/admin" or request.path.startswith("/admin/")):
+    if PREVIEW and not session.get("demo") and (request.path == "/admin" or request.path.startswith("/admin/")):
         abort(404)
 
 
@@ -311,6 +331,7 @@ def inject_globals():
         min_ship = 0
     return {"cart_count": count, "cart_total": total, "now_year": datetime.now().year,
             "cats": cats, "min_ship": min_ship, "preview": PREVIEW,
+            "demo_active": bool(session.get("demo")),
             "preview_defaults": PREVIEW_DEFAULTS}
 
 
@@ -700,6 +721,28 @@ def policies():
     return render_template("policies.html", govs=query("SELECT * FROM shipping_rates ORDER BY governorate"))
 
 
+# ---------- باب التجربة ----------
+@app.post("/demo/start")
+def demo_start():
+    """دخول مباشر للوحة الإدارة على نسخة تجريبية، من غير تسجيل ولا كلمة سر."""
+    token = demo.start(client_ip())
+    if not token:
+        return render_template("demo_busy.html"), 429
+    session.clear()
+    session.permanent = True
+    session["demo"] = token
+    session["admin"] = "demo"
+    session["csrf"] = secrets.token_urlsafe(32)
+    return redirect(url_for("admin_orders"))
+
+
+@app.post("/demo/exit")
+def demo_exit():
+    demo.stop(session.get("demo"))
+    session.clear()
+    return redirect(url_for("home"))
+
+
 # ---------- لوحة الإدارة ----------
 def admin_required(view):
     @wraps(view)
@@ -874,6 +917,10 @@ def admin_product_edit(pid):
 @app.post("/admin/products/save")
 @admin_required
 def admin_product_save():
+    if g.get("demo"):
+        # صور المنتجات بتتكتب في مجلد الريبو نفسه، فمقفولة في التجربة.
+        flash("حفظ المنتجات بالصور مقفول في النسخة التجريبية.", "warn")
+        return redirect(url_for("admin_products"))
     f = request.form
     pid = f.get("id", type=int)
     name = (f.get("name_ar") or "").strip()

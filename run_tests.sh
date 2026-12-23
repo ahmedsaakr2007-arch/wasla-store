@@ -32,3 +32,4 @@ SRV3=$!
 trap 'kill $SRV $SRV2 $SRV3 2>/dev/null || true' EXIT
 sleep 3
 python3 test_preview.py
+python3 test_demo_door.py

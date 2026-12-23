@@ -607,3 +607,14 @@ body.menu-open{overflow:hidden}
 }
 @media (min-width:900px){.burger{display:none}}
 @media (prefers-reduced-motion:reduce){.site-head,.menu-drawer{transition:none}}
+
+/* شريط التجربة */
+.demo-bar{background:#1b2230;color:#fff;font-size:14px}
+.demo-bar-in{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-block:9px}
+.demo-bar-in p{margin:0;flex:1 1 260px;line-height:1.6}
+.demo-bar-in strong{color:#f0b48a}
+.demo-bar-in form{margin:0}
+.demo-exit{background:transparent;color:#f0b48a;border:1px solid #f0b48a;border-radius:8px;
+  padding:7px 13px;font:inherit;font-size:13.5px;cursor:pointer;min-height:38px}
+.demo-exit:hover{background:rgba(240,180,138,.14)}
+.hero-demo{display:inline-flex;margin:0}

@@ -16,6 +16,17 @@
 <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
+{% if demo_active %}
+<div class="demo-bar" role="status">
+  <div class="wrap demo-bar-in">
+    <p><strong>نسخة تجريبية</strong> — بتشتغل على نسخة مؤقتة لوحدك. أي تعديل أو طلب هنا مش بيتحفظ، ومش بيوصل لمخزون المتجر الحقيقي.</p>
+    <form method="post" action="{{ url_for('demo_exit') }}">
+      {{ csrf_field() }}
+      <button class="demo-exit" type="submit">اقفل التجربة</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 <div class="top-strip">
   <div class="wrap">
     {% if not preview %}<span><b>الدفع عند الاستلام</b> <i class="ts-note">· تدفع للمندوب لما الطلب يوصلك</i></span>{% endif %}

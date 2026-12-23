@@ -17,7 +17,12 @@
       <div class="hero-actions">
         <a class="btn" href="#products">تسوّق المنتجات</a>
         <a class="btn btn-ghost" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+        <form method="post" action="{{ url_for('demo_start') }}" class="hero-demo">
+          {{ csrf_field() }}
+          <button class="btn btn-ghost" type="submit">جرّب لوحة المتجر من غير تسجيل</button>
+        </form>
       </div>
+      <p class="demo-note">الزرار بيفتح لك نسخة من لوحة الإدارة فيها طلبات ومنتجات تجريبية، من غير تسجيل ولا كلمة سر.</p>
       <ul class="hero-facts">
         {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
         <li><b>شحن لكل المحافظات</b><span>من {{ min_ship|egp }} حسب المحافظة</span></li>

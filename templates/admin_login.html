@@ -12,5 +12,10 @@
     <p class="demo-note">نسخة تجريبية: البيانات وهمية ومفيش دفع حقيقي. الحساب هنا للعرض بس (demo / demo1234).</p>
     <p class="demo-note">بيانات الدخول للتجربة: المستخدم <bdi>demo</bdi> · كلمة المرور <bdi>demo1234</bdi></p>
   </form>
+  <form method="post" action="{{ url_for('demo_start') }}">
+{{ csrf_field() }}
+    <button class="btn btn-ghost btn-block" type="submit">جرّب لوحة المتجر من غير تسجيل</button>
+  </form>
+  <p class="demo-note">بيفتح نسخة مؤقتة لوحدك، مش بتلمس مخزون المتجر الحقيقي.</p>
 </div>
 {% endblock %}
