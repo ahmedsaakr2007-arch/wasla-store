@@ -396,4 +396,49 @@
     try { chipOn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
     if (window.scrollY !== y0) window.scrollTo(0, y0);
   }
+
+  /* header hides on scroll down, returns on scroll up */
+  var siteHead = $(".site-head");
+  if (siteHead) {
+    var lastY = window.pageYOffset || 0, headTick = false;
+    var headScroll = function () {
+      var y = window.pageYOffset || 0;
+      if (y > lastY + 6 && y > 150) siteHead.classList.add("is-hidden");
+      else if (y < lastY - 6 || y < 90) siteHead.classList.remove("is-hidden");
+      lastY = y;
+      headTick = false;
+    };
+    window.addEventListener("scroll", function () {
+      if (headTick) return;
+      headTick = true;
+      window.requestAnimationFrame(headScroll);
+    }, { passive: true });
+  }
+
+  /* mobile menu drawer: opens from the left, page stays visible behind */
+  var menu = $("#menu-drawer");
+  var menuBtn = $("[data-open-menu]");
+  if (menu && menuBtn) {
+    var openMenu = function () {
+      menu.classList.add("show");
+      menu.setAttribute("aria-hidden", "false");
+      menuBtn.setAttribute("aria-expanded", "true");
+      document.body.classList.add("menu-open");
+      if (overlay) { overlay.hidden = false; overlay.classList.add("show"); }
+      var first = menu.querySelector("a,button");
+      if (first) first.focus({ preventScroll: true });
+    };
+    var closeMenu = function () {
+      menu.classList.remove("show");
+      menu.setAttribute("aria-hidden", "true");
+      menuBtn.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("menu-open");
+      if (overlay && !(drawer && drawer.classList.contains("show"))) { overlay.classList.remove("show"); overlay.hidden = true; }
+    };
+    menuBtn.addEventListener("click", openMenu);
+    $$("[data-close-menu]").forEach(function (b) { b.addEventListener("click", closeMenu); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) closeMenu(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+    if (overlay) overlay.addEventListener("click", closeMenu);
+  }
 })();
