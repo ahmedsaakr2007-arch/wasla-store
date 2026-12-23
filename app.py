@@ -359,11 +359,6 @@ def catalog_rows(q="", cat="", pmin="", pmax="", sort="featured"):
         WHERE {' AND '.join(where)} ORDER BY {order}""", args)
 
 
-@app.get("/__release")
-def release_stamp():
-    return jsonify(sha=os.environ.get("VERCEL_GIT_COMMIT_SHA", ""), deployment=os.environ.get("VERCEL_DEPLOYMENT_ID", ""))
-
-
 @app.get("/")
 def home():
     q = (request.args.get("q") or "").strip()
