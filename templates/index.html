@@ -4,26 +4,31 @@
 {% block body %}
 {% set band_img = "/static/img/photos/band-ship.jpg" %}
 {% if not filtering %}
-<section class="hero bleed">
-  <img class="hero-img" id="hero-img" src="{{ hero_img }}" alt="موبايل بيشحن على مكتب خشب بالليل" width="1600" height="900" fetchpriority="high" decoding="async">
-  <span class="hero-shade" aria-hidden="true"></span>
-  <div class="hero-in">
-    <p class="eyebrow">إكسسوارات موبايل · توصيل لكل مصر</p>
-    <h1 class="hero-h">
-      <span class="m"><span style="--i:0">شواحن وكابلات وسماعات</span></span>
-      <span class="m"><span style="--i:1">بأسعار مكتوبة</span></span>
-      <span class="m"><span style="--i:2">ومخزون حقيقي</span></span>
-    </h1>
-    <p class="lead">اثناشر منتج مختارين، كل واحد بصورته الحقيقية ومواصفاته وسعره. الكمية اللي على الصفحة هي اللي في المخزن، والدفع عند الاستلام.</p>
-    <div class="hero-actions">
-      <a class="btn btn-light" href="#products">تسوّق المنتجات</a>
-      <a class="btn btn-ghost-light" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-copy hero-in">
+      <p class="eyebrow">إكسسوارات موبايل · توصيل لكل مصر</p>
+      <h1 class="hero-h">
+        <span class="m"><span style="--i:0">شواحن وكابلات وسماعات</span></span>
+        <span class="m"><span style="--i:1">بأسعار مكتوبة</span></span>
+        <span class="m"><span style="--i:2">ومخزون حقيقي</span></span>
+      </h1>
+      <p class="lead">اثناشر منتج مختارين، كل واحد بصورته الحقيقية ومواصفاته وسعره. الكمية اللي على الصفحة هي اللي في المخزن، والدفع عند الاستلام.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#products">تسوّق المنتجات</a>
+        <a class="btn btn-ghost" href="{{ url_for('policies') }}">الشحن والاستبدال</a>
+      </div>
+      <ul class="hero-facts">
+        {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
+        <li><b>شحن لكل المحافظات</b><span>من {{ min_ship|egp }} حسب المحافظة</span></li>
+        <li><b>استبدال 14 يوم</b><span>لو المنتج فيه عيب أو مش زي الوصف</span></li>
+      </ul>
     </div>
-    <ul class="hero-facts">
-      {% if not preview %}<li><b>الدفع عند الاستلام</b><span>تدفع للمندوب لما الطلب يوصلك</span></li>{% endif %}
-      <li><b>شحن لكل المحافظات</b><span>من {{ min_ship|egp }} حسب المحافظة</span></li>
-      <li><b>استبدال 14 يوم</b><span>لو المنتج فيه عيب أو مش زي الوصف</span></li>
-    </ul>
+    <div class="hero-media">
+      <img class="hero-img" id="hero-img" src="{{ hero_img }}" alt="موبايل بيشحن على مكتب خشب بالليل" width="1600" height="900" fetchpriority="high" decoding="async">
+      <span class="hero-shade" aria-hidden="true"></span>
+      <div class="hero-badge"><b>{{ products|length }} منتج</b><span>بصور حقيقية وأسعار مكتوبة</span></div>
+    </div>
   </div>
 </section>
 
