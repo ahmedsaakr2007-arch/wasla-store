@@ -14,5 +14,5 @@
     {"path": "/p/fast-charger-33w", "contains": ["<h1", "class=\"product\"", "name=\"product_id\""]}
   ],
   "stamp": "/__release",
-  "require_stamp": false
+  "require_stamp": true
 }
