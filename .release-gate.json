@@ -1,0 +1,18 @@
+{
+  "runtime": "python",
+  "url": "https://wasla-store-weld.vercel.app",
+  "entrypoint": "api.index",
+  "install": ["python3 -m pip install --quiet -r requirements.txt"],
+  "env": {
+    "STORE_SECRET": "release-gate-ci-only-0123456789abcdef0123456789",
+    "STORE_DB": "{tmp}/store.db",
+    "STORE_HTTPS": "1"
+  },
+  "forbid": ["*.db", "instance/", ".env"],
+  "pages": [
+    {"path": "/", "contains": ["<h1", "id=\"products\"", "/p/fast-charger-33w"]},
+    {"path": "/p/fast-charger-33w", "contains": ["<h1", "class=\"product\"", "name=\"product_id\""]}
+  ],
+  "stamp": "/__release",
+  "require_stamp": false
+}
