@@ -9,6 +9,7 @@
 <nav class="admin-tabs">
   <a class="on" href="{{ url_for('admin_orders') }}">الطلبات</a>
   <a href="{{ url_for('admin_products') }}">المنتجات والمخزون</a>
+  <a href="https://orders-api.asmaasakr1786.workers.dev/admin?site=wasla" target="_blank" rel="noopener">لوحة الطلبات ↗</a>
   <a href="{{ url_for('home') }}">المتجر</a>
 </nav>
 
@@ -36,7 +37,7 @@
   {% if q or dfrom or dto %}<a class="clear" href="{{ url_for('admin_orders') }}">امسح</a>{% endif %}
 </form>
 
-<p class="demo-note">الطلبات اللي تحت هي الطلبات التجريبية الجاهزة. الطلبات اللي الزوار بيعملوها بتتحفظ على أجهزتهم ومش بتظهر هنا.</p>
+<p class="demo-note">طلبات الزوار بتتحفظ في قاعدة الطلبات وبتظهر في <a href="https://orders-api.asmaasakr1786.workers.dev/admin?site=wasla" target="_blank" rel="noopener">لوحة الطلبات</a>. الطلبات اللي تحت هي الطلبات التجريبية الجاهزة على النسخة دي.</p>
 
 <div class="admin-filters">
   <a class="{{ 'on' if not status }}" href="{{ url_for('admin_orders') }}">الكل</a>
