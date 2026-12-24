@@ -1071,13 +1071,15 @@ if __name__ == "__main__":
 
 import urllib.request
 ORDERS_API_URL = os.environ.get("ORDERS_API_URL", "https://orders-api.asmaasakr1786.workers.dev/v1/orders")
-ORDERS_SITE_KEY = os.environ.get("ORDERS_SITE_KEY", "sk_b535d418be2fc7efd667ff429933c131")
+ORDERS_SITE_KEY = os.environ.get("ORDERS_SITE_KEY", "")
 ORDERS_BOARD_URL = os.environ.get("ORDERS_BOARD_URL", "https://orders-api.asmaasakr1786.workers.dev/admin?site=wasla")
 
 _original_record_order = record_order
 
 
 def push_order_to_service(code, name, phone, gov, address, notes, rows):
+    if not ORDERS_SITE_KEY:
+        return
     rate = query("SELECT cost_cents FROM shipping_rates WHERE governorate=?", (gov,), one=True)
     shipping = rate["cost_cents"] if rate else 0
     items_total = sum(r["price_cents"] * r["qty"] for r in rows)
