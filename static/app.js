@@ -391,10 +391,9 @@
 
   var chipOn = $(".chip.on");
   var chipRow = $(".chips");
-  if (chipOn && chipRow && chipOn.scrollIntoView) {
-    var y0 = window.scrollY;
-    try { chipOn.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
-    if (window.scrollY !== y0) window.scrollTo(0, y0);
+  if (chipOn && chipRow && chipRow.scrollWidth > chipRow.clientWidth) {
+    var chipMid = chipOn.offsetLeft + chipOn.offsetWidth / 2;
+    chipRow.scrollLeft = Math.max(0, chipMid - chipRow.clientWidth / 2);
   }
 
   /* header hides on scroll down, returns on scroll up */
