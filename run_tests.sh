@@ -5,6 +5,7 @@ cd "$(dirname "$0")"
 export STORE_SECRET="${STORE_SECRET:-$(python3 -c 'import secrets;print(secrets.token_hex(32))')}"
 export ADMIN_USERNAME=tester ADMIN_PASSWORD='TestAdmin#2026x'
 export ORDER_HOLD_MINUTES="${ORDER_HOLD_MINUTES:-1440}"
+export ORDERS_SITE_KEY="${ORDERS_SITE_KEY:-wt_ccb12811877a6c5def2c62786a6e4cf5}"
 python3 manage.py reset --yes >/dev/null
 python3 manage.py demo-seed >/dev/null
 ADMINS=$(python3 -c "import sqlite3;print(sqlite3.connect('instance/store.db').execute(\"select group_concat(username) from admin_users\").fetchone()[0] or '')")
