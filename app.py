@@ -1067,3 +1067,40 @@ def bad_request(e):
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+
+
+import urllib.request
+ORDERS_API_URL = os.environ.get("ORDERS_API_URL", "https://orders-api.asmaasakr1786.workers.dev/v1/orders")
+ORDERS_SITE_KEY = os.environ.get("ORDERS_SITE_KEY", "sk_b535d418be2fc7efd667ff429933c131")
+ORDERS_BOARD_URL = os.environ.get("ORDERS_BOARD_URL", "https://orders-api.asmaasakr1786.workers.dev/admin?site=wasla")
+
+_original_record_order = record_order
+
+
+def push_order_to_service(code, name, phone, gov, address, notes, rows):
+    rate = query("SELECT cost_cents FROM shipping_rates WHERE governorate=?", (gov,), one=True)
+    shipping = rate["cost_cents"] if rate else 0
+    items_total = sum(r["price_cents"] * r["qty"] for r in rows)
+    payload = {
+        "site_key": ORDERS_SITE_KEY,
+        "customer": {"name": name, "phone": phone, "address": address + "، " + gov, "notes": notes},
+        "items": [{"id": str(r["product_id"]), "name": r["name_ar"], "qty": r["qty"],
+                   "price": r["price_cents"]} for r in rows],
+        "subtotal": items_total, "shipping": shipping, "total": items_total + shipping,
+        "currency": "EGP", "meta": {"order_code": code, "governorate": gov},
+        "source": "wasla-checkout",
+    }
+    req = urllib.request.Request(ORDERS_API_URL, data=json.dumps(payload).encode("utf-8"),
+                                 headers={"content-type": "application/json",
+                                          "user-agent": "wasla-store/1.0 (+https://wasla-store-weld.vercel.app)"},
+                                 method="POST")
+    with urllib.request.urlopen(req, timeout=4) as resp:
+        resp.read()
+
+
+def record_order(code, name, phone, gov, address, notes, rows):
+    _original_record_order(code, name, phone, gov, address, notes, rows)
+    try:
+        push_order_to_service(code, name, phone, gov, address, notes, rows)
+    except Exception:
+        pass
