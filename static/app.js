@@ -400,8 +400,21 @@
   var siteHead = $(".site-head");
   if (siteHead) {
     var lastY = window.pageYOffset || 0, headTick = false;
+    var setHeadVar = function () {
+      document.documentElement.style.setProperty("--head-h", siteHead.offsetHeight + "px");
+    };
+    setHeadVar();
+    window.addEventListener("resize", setHeadVar, { passive: true });
+    window.addEventListener("orientationchange", setHeadVar);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setHeadVar);
+    var jumpUntil = location.hash ? Date.now() + 1200 : 0;
+    var keepHead = function () {
+      jumpUntil = Date.now() + 1000;
+      siteHead.classList.remove("is-hidden");
+    };
     var headScroll = function () {
       var y = window.pageYOffset || 0;
+      if (Date.now() < jumpUntil) { lastY = y; headTick = false; return; }
       if (y > lastY + 6 && y > 150) siteHead.classList.add("is-hidden");
       else if (y < lastY - 6 || y < 90) siteHead.classList.remove("is-hidden");
       lastY = y;
@@ -412,6 +425,14 @@
       headTick = true;
       window.requestAnimationFrame(headScroll);
     }, { passive: true });
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href*="#"]') : null;
+      if (!a) return;
+      var u = new URL(a.href, location.href);
+      if (u.pathname !== location.pathname || u.search !== location.search) return;
+      keepHead();
+    });
+    window.addEventListener("hashchange", keepHead);
   }
 
   /* mobile menu drawer: opens from the left, page stays visible behind */

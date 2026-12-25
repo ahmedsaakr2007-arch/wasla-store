@@ -7,12 +7,13 @@
   --line:#e5e7eb;--line-2:#f0f1f4;
   --r:20px;--r-sm:14px;--r-xs:10px;
   --tap:44px;
+  --head-h:0px;
   --shadow:0 14px 40px rgba(11,14,20,.12);
   --display:"Alexandria","Noto Kufi Arabic",system-ui,sans-serif;
   --text:"IBM Plex Sans Arabic","Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;overflow-x:clip;scroll-padding-top:calc(var(--head-h) + 12px)}
 body{font-family:var(--text);color:var(--body);background:var(--surface);line-height:1.75;font-size:16px;
   min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow-x:clip}
 main{flex:1;padding-bottom:56px;width:100%}
