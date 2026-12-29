@@ -7,10 +7,9 @@
   <form method="post" action="{{ url_for('admin_login_post') }}">
 {{ csrf_field() }}
     <label>اسم المستخدم <input name="username" required autocomplete="username"></label>
-    <label>كلمة المرور <input type="password" name="password" required autocomplete="current-password"></label>
+    <label>كلمة المرور <input name="password" required autocomplete="current-password"></label>
     <button class="btn btn-block" type="submit">دخول</button>
-    <p class="demo-note">نسخة تجريبية: البيانات وهمية ومفيش دفع حقيقي. الحساب هنا للعرض بس (demo / demo1234).</p>
-    <p class="demo-note">بيانات الدخول للتجربة: المستخدم <bdi>demo</bdi> · كلمة المرور <bdi>demo1234</bdi></p>
+    <p class="demo-note">نسخة تجريبية: البيانات وهمية ومفيش دفع حقيقي.</p>
   </form>
   <form method="post" action="{{ url_for('demo_start') }}">
 {{ csrf_field() }}
